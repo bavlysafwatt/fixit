@@ -1,0 +1,4 @@
+node_modules/
+*.env
+FixIt-Backend-Implementation-Plan.md
+PROGRESS.md
