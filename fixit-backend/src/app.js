@@ -46,11 +46,9 @@ app.get('/health', (_req, res) => {
   });
 });
 
-// Module routes are mounted here in later phases
-// app.use('/api/v1/auth', require('./modules/auth/routes'));
-// app.use('/api/v1/users', require('./users/routes'));
-// app.use('/api/v1/catalog', require('./catalog/routes'));
-// app.use('/api/v1/jobs', require('./jobs/routes'));
+// Module routes
+app.use('/api/v1/auth', require('./modules/auth/auth.routes'));
+app.use('/api/v1/users', require('./modules/users/users.routes'));
 
 // 404 for unknown routes
 app.use((_req, _res, next) => {
