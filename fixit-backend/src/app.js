@@ -48,7 +48,8 @@ app.get('/health', (_req, res) => {
 
 // Module routes
 app.use('/api/v1/auth', require('./modules/auth/auth.routes'));
-app.use('/api/v1/users', require('./modules/users/users.routes'));
+app.use('/api/v1', require('./modules/users/users.routes'));
+app.use('/api/v1', require('./modules/catalog/catalog.routes'));
 
 // 404 for unknown routes
 app.use((_req, _res, next) => {

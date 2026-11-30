@@ -33,10 +33,10 @@ const authenticate = (req, res, next) => {
 
 const requireRole = (role) => (req, res, next) => {
   if (!req.user) {
-    return next(new AppError('Unauthorized', 401, 'UNAUTHORIZED'));
+    return next(new AppError('Unauthorized, please log in.', 401, 'UNAUTHORIZED'));
   }
   if (req.user.role !== role) {
-    return next(new AppError('Forbidden role', 403, 'FORBIDDEN_ROLE'));
+    return next(new AppError('You are not authorized to access this resource.', 403, 'FORBIDDEN_ROLE'));
   }
   next();
 };
