@@ -8,6 +8,7 @@ const {
   jobIdSchema,
   jobListSchema,
   jobStatusSchema,
+  reviewSchema,
 } = require('./job.schemas');
 const {
   createJob,
@@ -20,6 +21,7 @@ const {
   getAvailableJobs,
   acceptJob,
   updateJobStatus,
+  addReview,
 } = require('./job.controller');
 
 // Multer: memory storage, 5 MB limit, single photo field
@@ -65,5 +67,6 @@ router.post('/:id/accept', authenticate, requireRole('TECHNICIAN'), acceptJob);
 router.patch('/:id/status', authenticate, requireRole('TECHNICIAN'), validate(jobStatusSchema), updateJobStatus);
 router.post('/:id/photos', authenticate, requireRole('CUSTOMER'), uploadSinglePhoto, addPhoto);
 router.delete('/:id/photos/:photoId', authenticate, requireRole('CUSTOMER'), validate(jobIdSchema), deletePhoto);
+router.post('/:id/review', authenticate, requireRole('CUSTOMER'), validate(reviewSchema), addReview);
 
 module.exports = router;

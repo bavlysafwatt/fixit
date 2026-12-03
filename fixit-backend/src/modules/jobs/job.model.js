@@ -50,6 +50,11 @@ const jobSchema = new mongoose.Schema(
       index: true,
     },
     statusHistory: [statusHistorySchema],
+    review: {
+      rating: { type: Number, min: 1, max: 5 },
+      comment: { type: String, trim: true, maxLength: 1000 },
+      createdAt: { type: Date },
+    },
     clientRequestId: { type: String, required: true, index: true },
     chatRevision: { type: Number, default: 0 },
   },

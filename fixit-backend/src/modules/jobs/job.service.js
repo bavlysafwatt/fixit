@@ -489,6 +489,34 @@ const mapJobResponse = async (job, view = 'full') => {
   };
 };
 
+const addReview = async (jobId, customerId, { rating, comment }) => {
+  const job = await Job.findById(jobId);
+  if (!job) {
+    throw new AppError('Job not found', 404, 'NOT_FOUND');
+  }
+
+  if (job.customerId.toString() !== customerId.toString()) {
+    throw new AppError('Job not found', 404, 'NOT_FOUND');
+  }
+
+  if (job.status !== 'COMPLETED') {
+    throw new AppError('Job must be completed before reviewing', 400, 'INVALID_STATE');
+  }
+
+  if (job.review) {
+    throw new AppError('Job already reviewed', 409, 'ALREADY_REVIEWED');
+  }
+
+  job.review = {
+    rating,
+    comment: comment || null,
+    createdAt: new Date(),
+  };
+
+  await job.save();
+  return job;
+};
+
 module.exports = {
   createJob,
   getJobsMine,
@@ -501,4 +529,5 @@ module.exports = {
   getAvailableJobs,
   acceptJob,
   updateJobStatus,
+  addReview,
 };

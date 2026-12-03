@@ -86,10 +86,24 @@ const jobStatusSchema = z.object({
   }),
 });
 
+const reviewSchema = z
+  .object({
+    rating: z
+      .number({ required_error: 'Rating is required' })
+      .min(1, 'Rating must be at least 1')
+      .max(5, 'Rating must be at most 5'),
+    comment: z
+      .string()
+      .trim()
+      .max(1000, 'Review comment must be at most 1000 characters')
+      .optional(),
+  });
+
 module.exports = {
   createJobSchema,
   updateJobSchema,
   jobIdSchema,
   jobListSchema,
   jobStatusSchema,
+  reviewSchema,
 };

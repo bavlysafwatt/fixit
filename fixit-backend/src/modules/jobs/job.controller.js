@@ -76,6 +76,13 @@ const updateJobStatus = catchAsync(async (req, res) => {
   res.json({ data: { job: mapped } });
 });
 
+const addReview = catchAsync(async (req, res) => {
+  const { rating, comment } = req.body;
+  const job = await jobService.addReview(req.params.id, req.user.userId, { rating, comment });
+  const mapped = await jobService.mapJobResponse(job, 'full');
+  res.json({ data: { job: mapped } });
+});
+
 module.exports = {
   createJob,
   getJobsMine,
@@ -87,4 +94,5 @@ module.exports = {
   getAvailableJobs,
   acceptJob,
   updateJobStatus,
+  addReview,
 };
