@@ -58,7 +58,18 @@ const jobSchema = new mongoose.Schema(
 
 jobSchema.index({ customerId: 1, clientRequestId: 1 }, { unique: true });
 jobSchema.index({ status: 1, categoryId: 1, 'address.districtId': 1 });
-jobSchema.index({ technicianId: 1, createdAt: -1 });
+jobSchema.index({ technicianId: 1, createdAt: -1 }, { name: 'technician_createdAt_idx' });
+jobSchema.index({ customerId: 1, createdAt: -1 }, { name: 'customer_createdAt_idx' });
+jobSchema.index(
+  { technicianId: 1 },
+  {
+    unique: true,
+    partialFilterExpression: {
+      status: { $in: ['ON_THE_WAY', 'IN_PROGRESS'] },
+    },
+    name: 'one_active_job',
+  }
+);
 
 jobSchema.set('toJSON', {
   virtuals: true,

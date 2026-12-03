@@ -1,8 +1,14 @@
 const express = require('express');
 const multer = require('multer');
-const { authenticate } = require('../../shared/middleware/auth.middleware');
+const { authenticate, requireRole } = require('../../shared/middleware/auth.middleware');
 const validate = require('../../shared/middleware/validate.middleware');
-const { createJobSchema, updateJobSchema, jobIdSchema, jobListSchema } = require('./job.schemas');
+const {
+  createJobSchema,
+  updateJobSchema,
+  jobIdSchema,
+  jobListSchema,
+  jobStatusSchema,
+} = require('./job.schemas');
 const {
   createJob,
   getJobsMine,
@@ -11,9 +17,10 @@ const {
   cancelJob,
   addPhoto,
   deletePhoto,
+  getAvailableJobs,
+  acceptJob,
+  updateJobStatus,
 } = require('./job.controller');
-
-const router = express.Router();
 
 // Multer: memory storage, 5 MB limit, single photo field
 const upload = multer({
@@ -46,12 +53,17 @@ const uploadSinglePhoto = (req, res, next) => {
   });
 };
 
-router.post('/', authenticate, validate(createJobSchema), createJob);
+const router = express.Router();
+
+router.post('/', authenticate, requireRole('CUSTOMER'), validate(createJobSchema), createJob);
 router.get('/mine', authenticate, validate(jobListSchema), getJobsMine);
+router.get('/available', authenticate, requireRole('TECHNICIAN'), validate(jobListSchema), getAvailableJobs);
 router.get('/:id', authenticate, validate(jobIdSchema), getJobById);
-router.patch('/:id', authenticate, validate(updateJobSchema), updateJob);
-router.post('/:id/cancel', authenticate, cancelJob);
-router.post('/:id/photos', authenticate, uploadSinglePhoto, addPhoto);
-router.delete('/:id/photos/:photoId', authenticate, validate(jobIdSchema), deletePhoto);
+router.patch('/:id', authenticate, requireRole('CUSTOMER'), validate(updateJobSchema), updateJob);
+router.post('/:id/cancel', authenticate, requireRole('CUSTOMER'), cancelJob);
+router.post('/:id/accept', authenticate, requireRole('TECHNICIAN'), acceptJob);
+router.patch('/:id/status', authenticate, requireRole('TECHNICIAN'), validate(jobStatusSchema), updateJobStatus);
+router.post('/:id/photos', authenticate, requireRole('CUSTOMER'), uploadSinglePhoto, addPhoto);
+router.delete('/:id/photos/:photoId', authenticate, requireRole('CUSTOMER'), validate(jobIdSchema), deletePhoto);
 
 module.exports = router;

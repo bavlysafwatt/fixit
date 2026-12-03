@@ -80,9 +80,16 @@ const jobListSchema = z.object({
   status: z.enum(['PENDING', 'ACCEPTED', 'ON_THE_WAY', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED']).optional(),
 });
 
+const jobStatusSchema = z.object({
+  status: z.enum(['ON_THE_WAY', 'IN_PROGRESS', 'COMPLETED'], {
+    errorMap: () => ({ message: 'Status must be ON_THE_WAY, IN_PROGRESS, or COMPLETED' }),
+  }),
+});
+
 module.exports = {
   createJobSchema,
   updateJobSchema,
   jobIdSchema,
   jobListSchema,
+  jobStatusSchema,
 };

@@ -4,8 +4,17 @@ const Category = require('../catalog/category.model');
 const District = require('../catalog/district.model');
 const { uploadToCloudinary, deleteFromCloudinary } = require('../uploads/cloudinary.config');
 const { AppError } = require('../../shared/error');
+const { publishJobEvent } = require('../../shared/eventBus');
 
 const MAX_PHOTOS = 5;
+
+const ALLOWED_TECHNICIAN_TRANSITIONS = {
+  ACCEPTED: 'ON_THE_WAY',
+  ON_THE_WAY: 'IN_PROGRESS',
+  IN_PROGRESS: 'COMPLETED',
+};
+
+const VALID_TECHNICIAN_STATUSES = Object.values(ALLOWED_TECHNICIAN_TRANSITIONS);
 
 const createJob = async (customerId, data) => {
   // Idempotent: check if a job with this clientRequestId already exists for this customer
@@ -73,18 +82,43 @@ const getJobsMine = async (customerId, { page, limit, status }) => {
   return { items, hasMore };
 };
 
-const getJobById = async (jobId, userId) => {
+const getJobById = async (jobId, userId, userRole) => {
   const job = await Job.findById(jobId);
   if (!job) {
     throw new AppError('Job not found', 404, 'NOT_FOUND');
   }
 
-  // Phase 3: detail access is owner-only
-  if (job.customerId.toString() !== userId.toString()) {
-    throw new AppError('Job not found', 404, 'NOT_FOUND');
+  const isOwner = job.customerId.toString() === userId.toString();
+  const isAssignedTech = job.technicianId && job.technicianId.toString() === userId.toString();
+
+  // Customer (owner) - full view always
+  if (isOwner) {
+    return { job, view: 'full' };
   }
 
-  return job;
+  // Assigned technician - full view
+  if (isAssignedTech) {
+    return { job, view: 'full' };
+  }
+
+  // Matching technician (not yet assigned) - limited view, only if job is PENDING
+  if (userRole === 'TECHNICIAN' && job.status === 'PENDING') {
+    const technician = await User.findById(userId);
+    if (
+      technician &&
+      technician.role === 'TECHNICIAN' &&
+      technician.technicianProfile &&
+      technician.technicianProfile.categoryIds.some((c) => c.toString() === job.categoryId.toString()) &&
+      technician.technicianProfile.districtIds.some((d) =>
+        d.toString() === job.address.districtId.toString()
+      )
+    ) {
+      return { job, view: 'limited' };
+    }
+  }
+
+  // Outsider or non-matching technician - 404 (hides resource)
+  throw new AppError('Job not found', 404, 'NOT_FOUND');
 };
 
 const updateJob = async (jobId, customerId, data) => {
@@ -135,39 +169,200 @@ const updateJob = async (jobId, customerId, data) => {
   return job;
 };
 
-const cancelJob = async (jobId, customerId) => {
-  const job = await Job.findById(jobId);
-  if (!job) {
-    throw new AppError('Job not found', 404, 'NOT_FOUND');
+const getAvailableJobs = async (technicianId, { page, limit }) => {
+  const technician = await User.findById(technicianId);
+  if (!technician || technician.role !== 'TECHNICIAN') {
+    throw new AppError('Technician not found', 404, 'NOT_FOUND');
   }
 
-  if (job.customerId.toString() !== customerId.toString()) {
-    throw new AppError('Job not found', 404, 'NOT_FOUND');
+  const profile = technician.technicianProfile;
+  if (!profile || !profile.isAvailable) {
+    throw new AppError('Technician is unavailable right now', 403, 'TECHNICIAN_UNAVAILABLE');
   }
 
-  if (!['PENDING', 'ACCEPTED', 'ON_THE_WAY'].includes(job.status)) {
-    throw new AppError('Job cannot be cancelled in current state', 400, 'INVALID_STATE');
+  if (!profile.categoryIds.length || !profile.districtIds.length) {
+    throw new AppError('Technician profile incomplete, missing category or district information', 400, 'VALIDATION_ERROR');
   }
 
-  job.status = 'CANCELLED';
-  job.statusHistory.push({
-    status: 'CANCELLED',
-    changedBy: customerId,
-    changedAt: new Date(),
+  const pageNum = Math.max(parseInt(page, 10) || 1, 1);
+  const limitNum = Math.min(Math.max(parseInt(limit, 10) || 20, 1), 50);
+  const skip = (pageNum - 1) * limitNum;
+
+  const jobs = await Job.find({
+    status: 'PENDING',
+    categoryId: { $in: profile.categoryIds },
+    'address.districtId': { $in: profile.districtIds },
+    technicianId: null,
+  })
+    .sort({ createdAt: -1, _id: -1 })
+    .skip(skip)
+    .limit(limitNum + 1);
+
+  const hasMore = jobs.length > limitNum;
+  const items = hasMore ? jobs.slice(0, limitNum) : jobs;
+
+  return { items, hasMore };
+};
+
+const acceptJob = async (jobId, technicianId) => {
+  const mongoose = require('mongoose');
+  const session = await mongoose.startSession();
+
+  let result;
+  await session.withTransaction(async () => {
+    // Step 1: Conditionally increment acceptRevision on the available technician and read the profile
+    const technician = await User.findOneAndUpdate(
+      {
+        _id: technicianId,
+        role: 'TECHNICIAN',
+        'technicianProfile.isAvailable': true,
+        'technicianProfile.categoryIds.0': { $exists: true },
+        'technicianProfile.districtIds.0': { $exists: true },
+      },
+      { $inc: { 'acceptRevision': 1 } },
+      { new: true, session }
+    );
+
+    if (!technician) {
+      throw new AppError('Technician is unavailable or profile incomplete', 403, 'TECHNICIAN_UNAVAILABLE');
+    }
+
+    const profile = technician.technicianProfile;
+
+    // Step 2: Update the job only if it is PENDING and matches
+    const job = await Job.findOneAndUpdate(
+      {
+        _id: jobId,
+        status: 'PENDING',
+        categoryId: { $in: profile.categoryIds },
+        'address.districtId': { $in: profile.districtIds },
+        technicianId: null,
+      },
+      {
+        $set: {
+          technicianId,
+          status: 'ACCEPTED',
+        },
+        $push: {
+          statusHistory: {
+            status: 'ACCEPTED',
+            changedBy: technicianId,
+            changedAt: new Date(),
+          },
+        },
+      },
+      { new: true, session }
+    );
+
+    if (!job) {
+      throw new AppError('Job not available or already taken', 409, 'JOB_UNAVAILABLE');
+    }
+
+    result = { job, technician };
   });
 
-  await job.save();
-  return job;
+  // Publish event only after commit
+  publishJobEvent({ jobId, status: result.job.status, technicianId: result.job.technicianId });
+
+  return result.job;
+};
+
+const updateJobStatus = async (jobId, technicianId, newStatus) => {
+  if (!VALID_TECHNICIAN_STATUSES.includes(newStatus)) {
+    throw new AppError('Invalid status, please provide a valid status', 400, 'INVALID_STATE');
+  }
+
+  const mongoose = require('mongoose');
+  const session = await mongoose.startSession();
+
+  let result;
+  await session.withTransaction(async () => {
+    const job = await Job.findOne({
+      _id: jobId,
+      technicianId,
+    }).session(session);
+
+    if (!job) {
+      throw new AppError('Job not found or not assigned to you', 404, 'NOT_FOUND');
+    }
+
+    const currentStatus = job.status;
+    const allowedNext = ALLOWED_TECHNICIAN_TRANSITIONS[currentStatus];
+
+    if (!allowedNext || allowedNext !== newStatus) {
+      throw new AppError('Invalid status transition', 400, 'INVALID_STATE');
+    }
+
+    // Check active job constraint: technician can only have one ON_THE_WAY or IN_PROGRESS
+    if (newStatus === 'ON_THE_WAY' || newStatus === 'IN_PROGRESS') {
+      const activeJob = await Job.findOne({
+        technicianId,
+        status: { $in: ['ON_THE_WAY', 'IN_PROGRESS'] },
+        _id: { $ne: jobId },
+      }).session(session);
+
+      if (activeJob) {
+        throw new AppError('Technician already has an active job', 409, 'ACTIVE_JOB_EXISTS');
+      }
+    }
+
+    job.status = newStatus;
+    job.statusHistory.push({
+      status: newStatus,
+      changedBy: technicianId,
+      changedAt: new Date(),
+    });
+
+    await job.save({ session });
+    result = job;
+  });
+
+  // Publish event only after commit
+  publishJobEvent({ jobId, status: result.status, technicianId: result.technicianId });
+
+  return result;
+};
+
+const cancelJob = async (jobId, customerId) => {
+  const mongoose = require('mongoose');
+  const session = await mongoose.startSession();
+
+  let result;
+  await session.withTransaction(async () => {
+    const jobToCancel = await Job.findById(jobId).session(session);
+    if (!jobToCancel || jobToCancel.customerId.toString() !== customerId.toString()) {
+      throw new AppError('Job not found, or you are not the owner of this job', 404, 'NOT_FOUND');
+    }
+
+    if (!['PENDING', 'ACCEPTED', 'ON_THE_WAY'].includes(jobToCancel.status)) {
+      throw new AppError('Job cannot be cancelled in current state', 400, 'INVALID_STATE');
+    }
+
+    jobToCancel.status = 'CANCELLED';
+    jobToCancel.statusHistory.push({
+      status: 'CANCELLED',
+      changedBy: customerId,
+      changedAt: new Date(),
+    });
+
+    await jobToCancel.save({ session });
+    result = jobToCancel;
+  });
+
+  // Publish event only after commit
+  publishJobEvent({ jobId, status: result.status, technicianId: result.technicianId });
+
+  return result;
 };
 
 const addPhoto = async (jobId, customerId, file) => {
   const job = await Job.findById(jobId);
   if (!job) {
-    throw new AppError('Job not found', 404, 'NOT_FOUND');
+    throw new AppError('Job not found, or you are not the owner of this job', 404, 'NOT_FOUND');
   }
 
   if (job.customerId.toString() !== customerId.toString()) {
-    throw new AppError('Job not found', 404, 'NOT_FOUND');
+    throw new AppError('Job not found, or you are not the owner of this job', 404, 'NOT_FOUND');
   }
 
   if (job.status !== 'PENDING') {
@@ -191,11 +386,6 @@ const addPhoto = async (jobId, customerId, file) => {
     await job.save();
     return job;
   } catch (err) {
-    // Clean up failed upload
-    if (uploaded) {
-      // The upload succeeded but save failed - clean up
-      // We don't have the storageKey here easily, but we can try
-    }
     throw err;
   }
 };
@@ -203,11 +393,11 @@ const addPhoto = async (jobId, customerId, file) => {
 const deletePhoto = async (jobId, customerId, photoId) => {
   const job = await Job.findById(jobId);
   if (!job) {
-    throw new AppError('Job not found', 404, 'NOT_FOUND');
+    throw new AppError('Job not found, or you are not the owner of this job', 404, 'NOT_FOUND');
   }
 
   if (job.customerId.toString() !== customerId.toString()) {
-    throw new AppError('Job not found', 404, 'NOT_FOUND');
+    throw new AppError('Job not found, or you are not the owner of this job', 404, 'NOT_FOUND');
   }
 
   if (job.status !== 'PENDING') {
@@ -225,7 +415,6 @@ const deletePhoto = async (jobId, customerId, photoId) => {
   try {
     await deleteFromCloudinary(photo.storageKey);
   } catch (err) {
-    // Log but continue - Cloudinary failure shouldn't block deletion
     console.error('Cloudinary delete failed:', err.message);
   }
 
@@ -234,10 +423,9 @@ const deletePhoto = async (jobId, customerId, photoId) => {
   return job;
 };
 
-const mapJobResponse = async (job) => {
+const mapJobResponse = async (job, view = 'full') => {
   const category = await Category.findById(job.categoryId);
   const district = await District.findById(job.address.districtId);
-  const customer = await User.findById(job.customerId);
 
   const photos = job.photos.map((p) => ({
     id: p._id.toString(),
@@ -250,23 +438,54 @@ const mapJobResponse = async (job) => {
     changedAt: h.changedAt,
   }));
 
-  return {
+  const base = {
     id: job.id,
     category: category ? { id: category.id, name: category.name } : null,
     district: district ? { id: district.id, name: district.name } : null,
-    addressDetails: job.address.details,
     description: job.description,
     preferredTime: job.preferredTime,
     photos,
     status: job.status,
+    createdAt: job.createdAt,
+    updatedAt: job.updatedAt,
+  };
+
+  if (view === 'limited') {
+    return base;
+  }
+
+  const customer = await User.findById(job.customerId);
+
+  let technician = null;
+  if (job.technicianId) {
+    const tech = await User.findById(job.technicianId);
+    if (tech) {
+      // Calculate rating from reviewed jobs
+      const reviewedJobs = await Job.find({
+        technicianId: job.technicianId,
+        status: 'COMPLETED',
+        'review.rating': { $exists: true },
+      });
+      const ratings = reviewedJobs.map((j) => j.review.rating);
+      const average =
+        ratings.length > 0 ? ratings.reduce((a, b) => a + b, 0) / ratings.length : null;
+      const count = ratings.length;
+
+      technician = {
+        id: tech.id,
+        name: tech.name,
+        rating: { average, count },
+      };
+    }
+  }
+
+  return {
+    ...base,
+    addressDetails: job.address.details,
     statusHistory,
     review: job.review,
     customer: customer ? { id: customer.id, name: customer.name, phone: customer.phone } : null,
-    technician: job.technicianId
-      ? { id: job.technicianId, name: null, rating: null }
-      : null,
-    createdAt: job.createdAt,
-    updatedAt: job.updatedAt,
+    technician,
   };
 };
 
@@ -279,4 +498,7 @@ module.exports = {
   addPhoto,
   deletePhoto,
   mapJobResponse,
+  getAvailableJobs,
+  acceptJob,
+  updateJobStatus,
 };
