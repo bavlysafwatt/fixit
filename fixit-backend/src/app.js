@@ -51,6 +51,7 @@ app.use('/api/v1/auth', require('./modules/auth/auth.routes'));
 app.use('/api/v1', require('./modules/users/users.routes'));
 app.use('/api/v1', require('./modules/catalog/catalog.routes'));
 app.use('/api/v1/jobs', require('./modules/jobs/job.routes'));
+app.use('/api/v1/jobs', require('./modules/chat/chat.routes'));
 
 // 404 for unknown routes
 app.use((_req, _res, next) => {

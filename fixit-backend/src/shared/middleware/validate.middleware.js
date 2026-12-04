@@ -5,6 +5,7 @@ const validate = (schema) => {
     const filter = {
       ...req.body,
       ...req.params,
+      ...req.query,
     };
 
     const result = schema.safeParse(filter);
