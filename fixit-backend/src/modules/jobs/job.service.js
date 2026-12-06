@@ -1,3 +1,4 @@
+const mongoose = require('mongoose');
 const Job = require('./job.model');
 const User = require('../auth/user.model');
 const Category = require('../catalog/category.model');
@@ -205,7 +206,6 @@ const getAvailableJobs = async (technicianId, { page, limit }) => {
 };
 
 const acceptJob = async (jobId, technicianId) => {
-  const mongoose = require('mongoose');
   const session = await mongoose.startSession();
 
   let result;
@@ -262,7 +262,12 @@ const acceptJob = async (jobId, technicianId) => {
   });
 
   // Publish event only after commit
-  publishJobEvent({ jobId, status: result.job.status, technicianId: result.job.technicianId });
+  publishJobEvent({
+    jobId: result.job.id,
+    status: result.job.status,
+    customerId: result.job.customerId.toString(),
+    technicianId: result.job.technicianId ? result.job.technicianId.toString() : null,
+  });
 
   return result.job;
 };
@@ -272,7 +277,6 @@ const updateJobStatus = async (jobId, technicianId, newStatus) => {
     throw new AppError('Invalid status, please provide a valid status', 400, 'INVALID_STATE');
   }
 
-  const mongoose = require('mongoose');
   const session = await mongoose.startSession();
 
   let result;
@@ -318,13 +322,17 @@ const updateJobStatus = async (jobId, technicianId, newStatus) => {
   });
 
   // Publish event only after commit
-  publishJobEvent({ jobId, status: result.status, technicianId: result.technicianId });
+  publishJobEvent({
+    jobId: result.id,
+    status: result.status,
+    customerId: result.customerId.toString(),
+    technicianId: result.technicianId ? result.technicianId.toString() : null,
+  });
 
   return result;
 };
 
 const cancelJob = async (jobId, customerId) => {
-  const mongoose = require('mongoose');
   const session = await mongoose.startSession();
 
   let result;
@@ -350,7 +358,12 @@ const cancelJob = async (jobId, customerId) => {
   });
 
   // Publish event only after commit
-  publishJobEvent({ jobId, status: result.status, technicianId: result.technicianId });
+  publishJobEvent({
+    jobId: result.id,
+    status: result.status,
+    customerId: result.customerId.toString(),
+    technicianId: result.technicianId ? result.technicianId.toString() : null,
+  });
 
   return result;
 };
@@ -517,6 +530,22 @@ const addReview = async (jobId, customerId, { rating, comment }) => {
   return job;
 };
 
+const isParticipant = async (jobId, userId) => {
+  if (!mongoose.isValidObjectId(jobId)) {
+    return false;
+  }
+
+  const job = await Job.findById(jobId);
+  if (!job) {
+    return false;
+  }
+
+  const isCustomer = job.customerId.toString() === userId.toString();
+  const isTechnician = job.technicianId && job.technicianId.toString() === userId.toString();
+
+  return isCustomer || isTechnician;
+};
+
 module.exports = {
   createJob,
   getJobsMine,
@@ -530,4 +559,5 @@ module.exports = {
   acceptJob,
   updateJobStatus,
   addReview,
+  isParticipant,
 };

@@ -1,0 +1,774 @@
+openapi: 3.0.3
+info:
+  title: FixIt Backend API
+  description: Home repair booking service. Customers create repair jobs; technicians accept and complete them.
+  version: 1.0.0
+servers:
+  - url: http://localhost:3000
+    description: Local development
+
+tags:
+  - name: Health
+  - name: Auth
+  - name: Profile
+  - name: Catalog
+  - name: Jobs
+  - name: Chat
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+            message:
+              type: string
+            details:
+              type: array
+              items:
+                type: string
+
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        phone:
+          type: string
+        role:
+          type: string
+          enum: [CUSTOMER, TECHNICIAN]
+
+    TokenPair:
+      type: object
+      properties:
+        accessToken:
+          type: string
+        refreshToken:
+          type: string
+
+  responses:
+    Unauthorized:
+      description: Missing or invalid access token
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    ValidationError:
+      description: Invalid input
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFound:
+      description: Resource not found (also hides resources without access)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+paths:
+  /health:
+    get:
+      tags: [Health]
+      summary: App and database status
+      responses:
+        '200':
+          description: Service healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                  service:
+                    type: string
+                  environment:
+                    type: string
+                  database:
+                    type: string
+
+  /api/v1/auth/register:
+    post:
+      tags: [Auth]
+      summary: Register a customer or technician
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, phone, password, role]
+              properties:
+                name:
+                  type: string
+                  minLength: 2
+                  maxLength: 60
+                phone:
+                  type: string
+                  example: '+201234567890'
+                password:
+                  type: string
+                  minLength: 8
+                  maxLength: 128
+                role:
+                  type: string
+                  enum: [CUSTOMER, TECHNICIAN]
+      responses:
+        '201':
+          description: Registered; returns tokens and user
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '409':
+          description: Phone already taken
+
+  /api/v1/auth/login:
+    post:
+      tags: [Auth]
+      summary: Log in with phone and password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phone, password]
+              properties:
+                phone:
+                  type: string
+                password:
+                  type: string
+      responses:
+        '200':
+          description: Returns tokens and user
+        '401':
+          description: Invalid credentials
+
+  /api/v1/auth/refresh:
+    post:
+      tags: [Auth]
+      summary: Rotate refresh token and get a new pair
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [refreshToken]
+              properties:
+                refreshToken:
+                  type: string
+      responses:
+        '200':
+          description: New token pair
+        '401':
+          description: Invalid refresh token
+
+  /api/v1/auth/logout:
+    post:
+      tags: [Auth]
+      security: [{ bearerAuth: [] }]
+      summary: Log out the current session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [refreshToken]
+              properties:
+                refreshToken:
+                  type: string
+      responses:
+        '204':
+          description: Logged out
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/v1/auth/fcm-token:
+    post:
+      tags: [Auth]
+      security: [{ bearerAuth: [] }]
+      summary: Register this session's FCM device token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [fcmToken]
+              properties:
+                fcmToken:
+                  type: string
+      responses:
+        '204':
+          description: Token saved
+        '400':
+          $ref: '#/components/responses/ValidationError'
+
+  /api/v1/me:
+    get:
+      tags: [Profile]
+      security: [{ bearerAuth: [] }]
+      summary: Get own profile
+      responses:
+        '200':
+          description: Current user
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    patch:
+      tags: [Profile]
+      security: [{ bearerAuth: [] }]
+      summary: Update own profile (name)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name]
+              properties:
+                name:
+                  type: string
+                  minLength: 2
+                  maxLength: 60
+      responses:
+        '200':
+          description: Updated user
+        '400':
+          $ref: '#/components/responses/ValidationError'
+
+  /api/v1/me/addresses:
+    post:
+      tags: [Profile]
+      security: [{ bearerAuth: [] }]
+      summary: Add a saved address (customer only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [label, districtId, details]
+              properties:
+                label:
+                  type: string
+                  minLength: 1
+                  maxLength: 40
+                districtId:
+                  type: string
+                details:
+                  type: string
+                  minLength: 1
+                  maxLength: 300
+      responses:
+        '201':
+          description: Address added
+        '403':
+          description: Forbidden role
+        '409':
+          description: Address limit reached
+
+  /api/v1/me/addresses/{id}:
+    patch:
+      tags: [Profile]
+      security: [{ bearerAuth: [] }]
+      summary: Update own address (customer only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                label:
+                  type: string
+                districtId:
+                  type: string
+                details:
+                  type: string
+      responses:
+        '200':
+          description: Address updated
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [Profile]
+      security: [{ bearerAuth: [] }]
+      summary: Delete own address (customer only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Address deleted
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/v1/technicians/me:
+    put:
+      tags: [Profile]
+      security: [{ bearerAuth: [] }]
+      summary: Set up technician categories and districts (technician only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [categoryIds, districtIds]
+              properties:
+                categoryIds:
+                  type: array
+                  minItems: 1
+                  items:
+                    type: string
+                districtIds:
+                  type: array
+                  minItems: 1
+                  items:
+                    type: string
+      responses:
+        '200':
+          description: Profile saved
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '403':
+          description: Forbidden role
+
+  /api/v1/technicians/me/availability:
+    patch:
+      tags: [Profile]
+      security: [{ bearerAuth: [] }]
+      summary: Toggle availability (technician only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [isAvailable]
+              properties:
+                isAvailable:
+                  type: boolean
+      responses:
+        '200':
+          description: Availability updated
+        '403':
+          description: Technician cannot become available with empty lists
+
+  /api/v1/cities:
+    get:
+      tags: [Catalog]
+      security: [{ bearerAuth: [] }]
+      summary: List active cities
+      responses:
+        '200':
+          description: Active cities
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/v1/categories:
+    get:
+      tags: [Catalog]
+      security: [{ bearerAuth: [] }]
+      summary: List active categories
+      responses:
+        '200':
+          description: Active categories
+
+  /api/v1/cities/{id}/districts:
+    get:
+      tags: [Catalog]
+      security: [{ bearerAuth: [] }]
+      summary: List active districts of a city
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Active districts
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/v1/jobs:
+    post:
+      tags: [Jobs]
+      security: [{ bearerAuth: [] }]
+      summary: Create a job (customer only)
+      description: Idempotent per customer + clientRequestId. A retry returns the original job with 200.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [categoryId, description, address, clientRequestId]
+              properties:
+                categoryId:
+                  type: string
+                description:
+                  type: string
+                  minLength: 10
+                  maxLength: 2000
+                address:
+                  type: object
+                  required: [districtId, details]
+                  properties:
+                    districtId:
+                      type: string
+                    details:
+                      type: string
+                      maxLength: 300
+                preferredTime:
+                  type: string
+                  format: date-time
+                clientRequestId:
+                  type: string
+                  format: uuid
+      responses:
+        '201':
+          description: Job created
+        '200':
+          description: Retry returned the original job
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '403':
+          description: Forbidden role
+
+  /api/v1/jobs/mine:
+    get:
+      tags: [Jobs]
+      security: [{ bearerAuth: [] }]
+      summary: List own jobs (both roles)
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+            maximum: 50
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [PENDING, ACCEPTED, ON_THE_WAY, IN_PROGRESS, COMPLETED, CANCELLED]
+      responses:
+        '200':
+          description: 'List: {data: [], hasMore: bool}'
+
+  /api/v1/jobs/available:
+    get:
+      tags: [Jobs]
+      security: [{ bearerAuth: [] }]
+      summary: List matching pending jobs (available technician only)
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+            maximum: 50
+      responses:
+        '200':
+          description: Limited job views
+        '403':
+          description: Technician unavailable or wrong role
+
+  /api/v1/jobs/{id}:
+    get:
+      tags: [Jobs]
+      security: [{ bearerAuth: [] }]
+      summary: Get a job (participant full view, matching technician limited view)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Job
+        '404':
+          $ref: '#/components/responses/NotFound'
+    patch:
+      tags: [Jobs]
+      security: [{ bearerAuth: [] }]
+      summary: Edit a pending job (owner only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                categoryId:
+                  type: string
+                description:
+                  type: string
+                address:
+                  type: object
+                preferredTime:
+                  type: string
+                  format: date-time
+      responses:
+        '200':
+          description: Updated job
+        '400':
+          description: Invalid state or input
+
+  /api/v1/jobs/{id}/cancel:
+    post:
+      tags: [Jobs]
+      security: [{ bearerAuth: [] }]
+      summary: Cancel a job (owner only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Cancelled job
+        '400':
+          description: Job cannot be cancelled in its current state
+
+  /api/v1/jobs/{id}/accept:
+    post:
+      tags: [Jobs]
+      security: [{ bearerAuth: [] }]
+      summary: Accept a matching pending job (technician only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Accepted job
+        '403':
+          description: Technician unavailable
+        '409':
+          description: Job unavailable
+
+  /api/v1/jobs/{id}/status:
+    patch:
+      tags: [Jobs]
+      security: [{ bearerAuth: [] }]
+      summary: Advance job status (assigned technician only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status:
+                  type: string
+                  enum: [ON_THE_WAY, IN_PROGRESS, COMPLETED]
+      responses:
+        '200':
+          description: Updated job
+        '400':
+          description: Invalid transition
+        '409':
+          description: Technician already has an active job
+
+  /api/v1/jobs/{id}/photos:
+    post:
+      tags: [Jobs]
+      security: [{ bearerAuth: [] }]
+      summary: Upload one photo (owner only, pending jobs, max 5)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [photo]
+              properties:
+                photo:
+                  type: string
+                  format: binary
+      responses:
+        '200':
+          description: Updated job
+        '409':
+          description: Photo limit reached
+        '413':
+          description: File too large
+
+  /api/v1/jobs/{id}/photos/{photoId}:
+    delete:
+      tags: [Jobs]
+      security: [{ bearerAuth: [] }]
+      summary: Delete a photo (owner only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: photoId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Updated job
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/v1/jobs/{id}/review:
+    post:
+      tags: [Jobs]
+      security: [{ bearerAuth: [] }]
+      summary: Review a completed job (owner only, once)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [rating]
+              properties:
+                rating:
+                  type: integer
+                  minimum: 1
+                  maximum: 5
+                comment:
+                  type: string
+                  maxLength: 1000
+      responses:
+        '200':
+          description: Updated job
+        '400':
+          description: Job not completed or invalid rating
+        '409':
+          description: Already reviewed
+
+  /api/v1/jobs/{id}/messages:
+    get:
+      tags: [Chat]
+      security: [{ bearerAuth: [] }]
+      summary: Message history (participants)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: before
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 30
+            maximum: 50
+      responses:
+        '200':
+          description: 'List: {data: [], hasMore: bool}'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      tags: [Chat]
+      security: [{ bearerAuth: [] }]
+      summary: Send a message (participants, writable states)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [text, clientMessageId]
+              properties:
+                text:
+                  type: string
+                  minLength: 1
+                  maxLength: 2000
+                clientMessageId:
+                  type: string
+                  format: uuid
+      responses:
+        '201':
+          description: Message created
+        '200':
+          description: Idempotent retry returned the original message
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: Chat closed

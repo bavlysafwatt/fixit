@@ -1,7 +1,10 @@
 require('./config');
+const http = require('http');
 const app = require('./app');
-const { connectDB, closeDB, mongoose } = require('./shared/db');
+const { connectDB, closeDB } = require('./shared/db');
 const logger = require('./shared/logger');
+const { initRealtime } = require('./modules/realtime/realtime.service');
+const { initNotifications } = require('./modules/notifications/notification.handlers');
 
 const PORT = process.env.PORT || 3000;
 
@@ -10,7 +13,12 @@ let server = null;
 const start = async () => {
   await connectDB();
 
-  server = app.listen(PORT, () => {
+  const httpServer = http.createServer(app);
+
+  initRealtime(httpServer);
+  initNotifications();
+
+  server = httpServer.listen(PORT, () => {
     logger.info(
       'FixIt backend listening on port %s (environment: %s)',
       PORT,
@@ -44,7 +52,11 @@ process.on('SIGINT', () => shutdown('SIGINT'));
 
 process.on('unhandledRejection', (reason, promise) => {
   logger.error('Unhandled Rejection at:', promise, 'reason:', reason);
-  server.close(() => process.exit(1));
+  if (server) {
+    server.close(() => process.exit(1));
+  } else {
+    process.exit(1);
+  }
 });
 
 process.on('uncaughtException', (err) => {

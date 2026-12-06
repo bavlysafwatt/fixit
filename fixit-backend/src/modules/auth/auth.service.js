@@ -2,6 +2,7 @@ const crypto = require('crypto');
 const jwt = require('jsonwebtoken');
 const argon2 = require('argon2');
 const { AppError } = require('../../shared/error');
+const { publishSessionLogout } = require('../../shared/eventBus');
 const User = require('./user.model');
 const RefreshToken = require('./refreshToken.model');
 
@@ -101,7 +102,11 @@ const refresh = async (refreshToken) => {
 
 const logout = async (refreshToken) => {
   const tokenHash = hashToken(refreshToken);
-  await RefreshToken.findOneAndDelete({ tokenHash });
+  const session = await RefreshToken.findOneAndDelete({ tokenHash });
+
+  if (session) {
+    publishSessionLogout({ sessionId: session._id.toString() });
+  }
 };
 
 const setFcmToken = async (userId, sessionId, fcmToken) => {
@@ -110,6 +115,19 @@ const setFcmToken = async (userId, sessionId, fcmToken) => {
     { fcmToken: undefined }
   );
   await RefreshToken.updateOne({ _id: sessionId, userId }, { fcmToken });
+};
+
+const getFcmTokensForUser = async (userId) => {
+  const sessions = await RefreshToken.find({
+    userId,
+    fcmToken: { $exists: true, $nin: [null, ''] },
+  }).select('fcmToken');
+
+  return sessions.map((s) => s.fcmToken);
+};
+
+const removeFcmToken = async (fcmToken) => {
+  await RefreshToken.updateMany({ fcmToken }, { $unset: { fcmToken: 1 } });
 };
 
 const createSession = async (userId, role) => {
@@ -134,4 +152,6 @@ module.exports = {
   refresh,
   logout,
   setFcmToken,
+  getFcmTokensForUser,
+  removeFcmToken,
 };

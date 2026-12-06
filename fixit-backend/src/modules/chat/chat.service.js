@@ -58,11 +58,19 @@ const sendMessage = async (jobId, senderId, { text, clientMessageId }) => {
 
     // Publish event after sendMessage (best effort)
     try {
+      const recipientId = isCustomer ? job.technicianId : job.customerId;
+
       publishMessageEvent({
-        jobId,
-        messageId: message._id,
-        senderId,
-        text,
+        jobId: job.id,
+        recipientId: recipientId ? recipientId.toString() : null,
+        message: {
+          id: message.id,
+          jobId: job.id,
+          senderId: senderId.toString(),
+          text: message.text,
+          clientMessageId: message.clientMessageId,
+          createdAt: message.createdAt,
+        },
       });
     } catch (err) {
       console.error('publishMessageEvent error:', err);
