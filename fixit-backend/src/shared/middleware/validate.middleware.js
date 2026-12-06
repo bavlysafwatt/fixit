@@ -11,7 +11,7 @@ const validate = (schema) => {
     const result = schema.safeParse(filter);
 
     if (!result.success) {
-      const details = result.error.errors.map((err) => err.message);
+      const details = result.error.issues.map((err) => err.message);
       return next(new AppError(details.join(', '), 400, 'VALIDATION_ERROR', details));
     }
 

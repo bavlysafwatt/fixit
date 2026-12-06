@@ -21,7 +21,7 @@ const technicianProfileSchema = z
 
 const availabilitySchema = z
   .object({
-    isAvailable: z.boolean({ required_error: 'Availability is required' }),
+    isAvailable: z.boolean({ error: 'Availability is required' }),
   })
   .strict();
 

@@ -16,7 +16,8 @@ const handleCastErrorDB = (err) => {
 };
 
 const handleDuplicateFieldsDB = (err) => {
-  const value = err.errmsg.match(/(["'])(\\?.)*?\1/)[0];
+  const match = err.errmsg && err.errmsg.match(/(["'])(\\?.)*?\1/);
+  const value = match ? match[0] : '';
   const message = `Duplicate field value: ${value}. Please use another value!`;
   return new AppError(message, 400, 'DUPLICATE_FIELD');
 };
@@ -32,6 +33,16 @@ const handleJWTError = () =>
 
 const handleJWTExpiredError = () =>
   new AppError('Your token has expired! Please log in again.', 401, 'INVALID_CREDENTIALS');
+
+const handleMulterError = (err) => {
+  if (err.code === 'LIMIT_FILE_SIZE') {
+    return new AppError('File too large. Maximum size is 5 MB.', 413, 'FILE_TOO_LARGE');
+  }
+  return new AppError(err.message, 400, 'VALIDATION_ERROR');
+};
+
+const handleJsonSyntaxError = () =>
+  new AppError('Invalid JSON in request body', 400, 'VALIDATION_ERROR');
 
 const sendErrorDev = (err, req, res) => {
   if (req.originalUrl.startsWith('/api')) {
@@ -95,13 +106,13 @@ const errorHandler = (err, req, res, next) => {
 
   let error = err;
 
-  if (process.env.NODE_ENV === 'production') {
-    if (error.name === 'CastError') error = handleCastErrorDB(error);
-    if (error.code === 11000) error = handleDuplicateFieldsDB(error);
-    if (error.name === 'ValidationError') error = handleValidationErrorDB(error);
-    if (error.name === 'JsonWebTokenError') error = handleJWTError();
-    if (error.name === 'TokenExpiredError') error = handleJWTExpiredError();
-  }
+  if (error.name === 'CastError') error = handleCastErrorDB(error);
+  if (error.code === 11000) error = handleDuplicateFieldsDB(error);
+  if (error.name === 'ValidationError') error = handleValidationErrorDB(error);
+  if (error.name === 'JsonWebTokenError') error = handleJWTError();
+  if (error.name === 'TokenExpiredError') error = handleJWTExpiredError();
+  if (error.name === 'MulterError') error = handleMulterError(error);
+  if (error.name === 'SyntaxError' && 'body' in error) error = handleJsonSyntaxError();
 
   const isDev = process.env.NODE_ENV === 'development';
 

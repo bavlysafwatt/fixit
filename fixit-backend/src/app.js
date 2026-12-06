@@ -1,5 +1,6 @@
 const express = require('express');
 const helmet = require('helmet');
+const cors = require('cors');
 const rateLimit = require('express-rate-limit');
 const pinoHttp = require('pino-http');
 const { mongoose } = require('./shared/db');
@@ -10,6 +11,12 @@ const app = express();
 
 // Request logging
 app.use(pinoHttp({ logger }));
+
+// CORS: comma-separated allowlist via CORS_ORIGIN, or all origins when unset
+const corsOrigin = process.env.CORS_ORIGIN
+  ? process.env.CORS_ORIGIN.split(',').map((origin) => origin.trim())
+  : '*';
+app.use(cors({ origin: corsOrigin }));
 
 // Security headers
 app.use(helmet());

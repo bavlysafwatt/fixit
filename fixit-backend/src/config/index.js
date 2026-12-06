@@ -10,6 +10,7 @@ const envSchema = z.object({
   JWT_SECRET: z.string().min(32, 'JWT_SECRET must be at least 32 characters'),
   JWT_ACCESS_EXPIRY: z.string().optional().default('15m'),
   REFRESH_TOKEN_EXPIRY: z.string().optional().default('30d'),
+  CORS_ORIGIN: z.string().optional(),
 });
 
 const result = envSchema.safeParse(process.env);
@@ -25,7 +26,9 @@ env.PORT = Number(env.PORT);
 
 // Write validated values back to process.env so every module reads consistently.
 Object.entries(env).forEach(([key, value]) => {
-  process.env[key] = String(value);
+  if (value !== undefined) {
+    process.env[key] = String(value);
+  }
 });
 
 module.exports = env;

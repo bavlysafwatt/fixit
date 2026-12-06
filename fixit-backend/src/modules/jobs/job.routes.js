@@ -2,6 +2,7 @@ const express = require('express');
 const multer = require('multer');
 const { authenticate, requireRole } = require('../../shared/middleware/auth.middleware');
 const validate = require('../../shared/middleware/validate.middleware');
+const { AppError } = require('../../shared/error');
 const {
   createJobSchema,
   updateJobSchema,
@@ -24,19 +25,13 @@ const {
   addReview,
 } = require('./job.controller');
 
-// Multer: memory storage, 5 MB limit, single photo field
-const upload = multer({
-  storage: multer.memoryStorage(),
-  limits: { fileSize: 1024 * 1024 * 5 },
-});
-
-// Photo file type validation (content-based, not declared type)
+// Photo file type validation (declared type; content is checked in the service)
 const photoFileFilter = (req, file, cb) => {
   const allowedMimes = ['image/jpeg', 'image/png', 'image/webp'];
   if (allowedMimes.includes(file.mimetype)) {
     cb(null, true);
   } else {
-    cb(new Error('Only JPEG, PNG or WebP images are allowed'), false);
+    cb(new AppError('Only JPEG, PNG or WebP images are allowed', 400, 'VALIDATION_ERROR'), false);
   }
 };
 

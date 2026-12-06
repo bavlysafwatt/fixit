@@ -368,6 +368,27 @@ const cancelJob = async (jobId, customerId) => {
   return result;
 };
 
+// Detect image type from magic bytes (content, not declared MIME type)
+const detectImageType = (buffer) => {
+  if (!buffer || buffer.length < 12) {
+    return null;
+  }
+
+  if (buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) {
+    return 'image/jpeg';
+  }
+
+  if (buffer[0] === 0x89 && buffer[1] === 0x50 && buffer[2] === 0x4e && buffer[3] === 0x47) {
+    return 'image/png';
+  }
+
+  if (buffer.toString('ascii', 0, 4) === 'RIFF' && buffer.toString('ascii', 8, 12) === 'WEBP') {
+    return 'image/webp';
+  }
+
+  return null;
+};
+
 const addPhoto = async (jobId, customerId, file) => {
   const job = await Job.findById(jobId);
   if (!job) {
@@ -386,19 +407,33 @@ const addPhoto = async (jobId, customerId, file) => {
     throw new AppError('Maximum 5 photos per job', 409, 'PHOTO_LIMIT');
   }
 
-  let uploaded = false;
+  if (!detectImageType(file.buffer)) {
+    throw new AppError('Only JPEG, PNG or WebP images are allowed', 400, 'VALIDATION_ERROR');
+  }
+
+  const result = await uploadToCloudinary(file, 'jobs');
+
   try {
-    const result = await uploadToCloudinary(file, 'jobs');
-    uploaded = true;
+    // Atomic count enforcement: only push if a 5th photo does not exist yet
+    const updated = await Job.findOneAndUpdate(
+      {
+        _id: jobId,
+        customerId,
+        status: 'PENDING',
+        'photos.4': { $exists: false },
+      },
+      { $push: { photos: { url: result.url, storageKey: result.storageKey } } },
+      { new: true }
+    );
 
-    job.photos.push({
-      url: result.url,
-      storageKey: result.storageKey,
-    });
+    if (!updated) {
+      throw new AppError('Maximum 5 photos per job', 409, 'PHOTO_LIMIT');
+    }
 
-    await job.save();
-    return job;
+    return updated;
   } catch (err) {
+    // Clean up the uploaded file if the database update failed
+    await deleteFromCloudinary(result.storageKey).catch(() => {});
     throw err;
   }
 };
@@ -496,7 +531,7 @@ const mapJobResponse = async (job, view = 'full') => {
     ...base,
     addressDetails: job.address.details,
     statusHistory,
-    review: job.review,
+    review: job.review && job.review.rating != null ? job.review : undefined,
     customer: customer ? { id: customer.id, name: customer.name, phone: customer.phone } : null,
     technician,
   };
@@ -516,7 +551,7 @@ const addReview = async (jobId, customerId, { rating, comment }) => {
     throw new AppError('Job must be completed before reviewing', 400, 'INVALID_STATE');
   }
 
-  if (job.review) {
+  if (job.review && job.review.rating != null) {
     throw new AppError('Job already reviewed', 409, 'ALREADY_REVIEWED');
   }
 
