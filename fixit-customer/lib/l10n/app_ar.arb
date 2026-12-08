@@ -1,0 +1,14 @@
+{
+  "@@locale": "ar",
+  "appName": "FixIt",
+  "splashTagline": "إصلاح منزلك بسهولة",
+  "loginTitle": "مرحبًا بك في FixIt",
+  "loginSubtitle": "سجّل الدخول لحجز خدمة إصلاح",
+  "homeTitle": "طلباتي",
+  "homePlaceholder": "ستظهر طلباتك هنا.",
+  "phasePlaceholder": "سيتم بناء هذه الشاشة في المرحلة التالية.",
+  "switchLanguage": "English",
+  "switchTheme": "تبديل المظهر",
+  "retry": "إعادة المحاولة",
+  "logout": "تسجيل الخروج"
+}

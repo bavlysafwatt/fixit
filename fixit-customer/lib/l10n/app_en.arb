@@ -1,0 +1,14 @@
+{
+  "@@locale": "en",
+  "appName": "FixIt",
+  "splashTagline": "Home repair, made easy",
+  "loginTitle": "Welcome to FixIt",
+  "loginSubtitle": "Sign in to book a repair",
+  "homeTitle": "My Jobs",
+  "homePlaceholder": "Your jobs will appear here.",
+  "phasePlaceholder": "This screen will be built in the next phase.",
+  "switchLanguage": "العربية",
+  "switchTheme": "Switch theme",
+  "retry": "Retry",
+  "logout": "Log out"
+}
