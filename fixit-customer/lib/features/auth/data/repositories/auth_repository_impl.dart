@@ -18,7 +18,13 @@ class AuthRepositoryImpl implements AuthRepository {
     required String password,
   }) async {
     try {
-      final response = await _remoteDataSource.login(phone: phone, password: password);
+      final response = await _remoteDataSource.login(
+        phone: phone,
+        password: password,
+      );
+      if (response.user.role != 'CUSTOMER') {
+        return Left(UnauthorizedException());
+      }
       await _saveSession(response.accessToken, response.refreshToken);
       return Right(response.user.toEntity());
     } on GenericException catch (exception) {
