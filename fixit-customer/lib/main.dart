@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
 import 'package:material_ui/material_ui.dart';
+import 'package:toastification/toastification.dart';
 
 import 'core/helpers/shared_pref_helper.dart';
 import 'core/localization/locale_cubit.dart';
@@ -35,34 +36,36 @@ class FixItApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MultiBlocProvider(
-      providers: [
-        BlocProvider<ThemeCubit>(create: (_) => getIt<ThemeCubit>()),
-        BlocProvider<LocaleCubit>(create: (_) => getIt<LocaleCubit>()),
-      ],
-      child: BlocBuilder<ThemeCubit, ThemeState>(
-        builder: (context, themeState) {
-          return BlocBuilder<LocaleCubit, Locale?>(
-            builder: (context, locale) {
-              return MaterialApp.router(
-                title: 'FixIt',
-                debugShowCheckedModeBanner: false,
-                routerConfig: getIt<AppRouter>().router,
-                theme: ThemeCubit.lightTheme,
-                darkTheme: ThemeCubit.darkTheme,
-                themeMode: themeState.themeMode,
-                locale: locale,
-                supportedLocales: AppLocalizations.supportedLocales,
-                localizationsDelegates: const [
-                  AppLocalizations.delegate,
-                  GlobalMaterialLocalizations.delegate,
-                  GlobalWidgetsLocalizations.delegate,
-                  GlobalCupertinoLocalizations.delegate,
-                ],
-              );
-            },
-          );
-        },
+    return ToastificationWrapper(
+      child: MultiBlocProvider(
+        providers: [
+          BlocProvider<ThemeCubit>(create: (_) => getIt<ThemeCubit>()),
+          BlocProvider<LocaleCubit>(create: (_) => getIt<LocaleCubit>()),
+        ],
+        child: BlocBuilder<ThemeCubit, ThemeState>(
+          builder: (context, themeState) {
+            return BlocBuilder<LocaleCubit, Locale?>(
+              builder: (context, locale) {
+                return MaterialApp.router(
+                  title: 'FixIt',
+                  debugShowCheckedModeBanner: false,
+                  routerConfig: getIt<AppRouter>().router,
+                  theme: ThemeCubit.lightTheme,
+                  darkTheme: ThemeCubit.darkTheme,
+                  themeMode: themeState.themeMode,
+                  locale: locale,
+                  supportedLocales: AppLocalizations.supportedLocales,
+                  localizationsDelegates: const [
+                    AppLocalizations.delegate,
+                    GlobalMaterialLocalizations.delegate,
+                    GlobalWidgetsLocalizations.delegate,
+                    GlobalCupertinoLocalizations.delegate,
+                  ],
+                );
+              },
+            );
+          },
+        ),
       ),
     );
   }

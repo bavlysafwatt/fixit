@@ -20,7 +20,9 @@ class DioConsumer implements ApiConsumer {
             headers: {'Content-Type': 'application/json'},
           ),
         ) {
-    _dio.interceptors.add(AppInterceptors(_secureStorage));
+    _dio.interceptors.add(
+      AppInterceptors(_secureStorage, _dio),
+    );
   }
 
   final Dio _dio;

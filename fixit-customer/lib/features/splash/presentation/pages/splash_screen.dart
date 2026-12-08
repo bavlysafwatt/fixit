@@ -1,10 +1,10 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/helpers/spacing.dart';
 import '../../../../core/routing/routes.dart';
+import '../../../../core/widgets/app_logo.dart';
 import '../../../../core/widgets/error_view.dart';
 import '../../../../dependency_injection.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -34,22 +34,19 @@ class _SplashView extends StatefulWidget {
 class _SplashViewState extends State<_SplashView>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
-  late final Animation<double> _logoScale;
-  late final Animation<double> _logoOpacity;
+  late final Animation<double> _scale;
 
   @override
   void initState() {
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1400),
+      duration: const Duration(milliseconds: 1600),
     )..repeat(reverse: true);
-    _logoScale = Tween<double>(begin: 0.94, end: 1.04).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
-    );
-    _logoOpacity = Tween<double>(begin: 0.8, end: 1).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
-    );
+    _scale = Tween<double>(
+      begin: 0.97,
+      end: 1.03,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
   }
 
   @override
@@ -72,138 +69,71 @@ class _SplashViewState extends State<_SplashView>
     final l10n = AppLocalizations.of(context);
 
     return Scaffold(
-      body: DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              colorScheme.surface,
-              colorScheme.primaryContainer.withValues(alpha: 0.35),
-            ],
-          ),
-        ),
-        child: SafeArea(
-          child: BlocConsumer<SplashCubit, SplashState>(
-            listener: (context, state) {
-              if (state case SplashReady(:final destination)) {
-                context.go(_routeFor(destination));
-              }
-            },
-            builder: (context, state) {
-              if (state case SplashFailure(:final message)) {
-                return ErrorView(
-                  message: message,
-                  onRetry: context.read<SplashCubit>().determineInitialDestination,
-                );
-              }
-
-              return Stack(
-                children: [
-                  Positioned(
-                    top: -60,
-                    right: -40,
-                    child: _GlowCircle(
-                      size: 220,
-                      color: colorScheme.primary.withValues(alpha: 0.12),
-                    ),
-                  ),
-                  Positioned(
-                    bottom: 80,
-                    left: -70,
-                    child: _GlowCircle(
-                      size: 260,
-                      color: colorScheme.tertiary.withValues(alpha: 0.10),
-                    ),
-                  ),
-                  Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        FadeTransition(
-                          opacity: _logoOpacity,
-                          child: ScaleTransition(
-                            scale: _logoScale,
-                            child: Container(
-                              width: 112,
-                              height: 112,
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  begin: Alignment.topLeft,
-                                  end: Alignment.bottomRight,
-                                  colors: [colorScheme.primary, colorScheme.tertiary],
-                                ),
-                                borderRadius: BorderRadius.circular(32),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: colorScheme.primary.withValues(alpha: 0.35),
-                                    blurRadius: 28,
-                                    offset: const Offset(0, 14),
-                                  ),
-                                ],
-                              ),
-                              child: Icon(
-                                LucideIcons.wrench,
-                                size: 52,
-                                color: colorScheme.onPrimary,
-                              ),
-                            ),
-                          ),
-                        ),
-                        verticalSpace(28),
-                        Text(
-                          l10n.appName,
-                          style: textTheme.headlineLarge?.copyWith(
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 1.5,
-                          ),
-                        ),
-                        verticalSpace(8),
-                        Text(
-                          l10n.splashTagline,
-                          style: textTheme.bodyMedium?.copyWith(
-                            color: colorScheme.onSurfaceVariant,
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                      ],
-                    ),
-                  ),
-                  Positioned(
-                    left: 48,
-                    right: 48,
-                    bottom: 40,
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(10),
-                      child: LinearProgressIndicator(
-                        minHeight: 4,
-                        backgroundColor: colorScheme.surfaceContainerHighest,
-                        color: colorScheme.primary,
-                      ),
-                    ),
-                  ),
-                ],
+      body: SafeArea(
+        child: BlocConsumer<SplashCubit, SplashState>(
+          listener: (context, state) {
+            if (state case SplashReady(:final destination)) {
+              context.go(_routeFor(destination));
+            }
+          },
+          builder: (context, state) {
+            if (state case SplashFailure(:final message)) {
+              return ErrorView(
+                message: message,
+                onRetry: context
+                    .read<SplashCubit>()
+                    .determineInitialDestination,
               );
-            },
-          ),
+            }
+
+            return Column(
+              children: [
+                const Spacer(),
+                ScaleTransition(scale: _scale, child: const AppLogo(size: 88)),
+                verticalSpace(24),
+                Text.rich(
+                  TextSpan(
+                    text: l10n.appName,
+                    children: [
+                      TextSpan(
+                        text: '.',
+                        style: TextStyle(color: colorScheme.primary),
+                      ),
+                    ],
+                  ),
+                  textDirection: TextDirection.ltr,
+                  style: textTheme.headlineLarge?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.5,
+                  ),
+                ),
+                verticalSpace(8),
+                Text(
+                  l10n.splashTagline,
+                  style: textTheme.bodyMedium?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                const Spacer(),
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 48,
+                    vertical: 24,
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: LinearProgressIndicator(
+                      minHeight: 3,
+                      backgroundColor: colorScheme.surfaceContainerHighest,
+                      color: colorScheme.primary,
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
         ),
       ),
-    );
-  }
-}
-
-class _GlowCircle extends StatelessWidget {
-  const _GlowCircle({required this.size, required this.color});
-
-  final double size;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(shape: BoxShape.circle, color: color),
     );
   }
 }

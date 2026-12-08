@@ -1,69 +1,161 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/error/error_localizer.dart';
 import '../../../../core/helpers/spacing.dart';
-import '../../../../core/localization/locale_cubit.dart';
+import '../../../../core/helpers/toast_helper.dart';
+import '../../../../core/routing/routes.dart';
+import '../../../../core/utils/validators.dart';
+import '../../../../core/widgets/app_text_field.dart';
+import '../../../../dependency_injection.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../cubit/auth_cubit.dart';
+import '../cubit/auth_state.dart';
+import '../widgets/auth_header.dart';
+import '../widgets/auth_scaffold.dart';
 
 class LoginScreen extends StatelessWidget {
   const LoginScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final colorScheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
+    return BlocProvider(
+      create: (_) => getIt<AuthCubit>(),
+      child: const _LoginView(),
+    );
+  }
+}
 
-    return Scaffold(
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
+class _LoginView extends StatefulWidget {
+  const _LoginView();
+
+  @override
+  State<_LoginView> createState() => _LoginViewState();
+}
+
+class _LoginViewState extends State<_LoginView> {
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+  final TextEditingController _phoneController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
+
+  @override
+  void dispose() {
+    _phoneController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  void _submit(BuildContext context) {
+    if (_formKey.currentState?.validate() != true) {
+      return;
+    }
+
+    FocusScope.of(context).unfocus();
+
+    context.read<AuthCubit>().login(
+      phone: _phoneController.text.trim(),
+      password: _passwordController.text,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final textTheme = Theme.of(context).textTheme;
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return BlocConsumer<AuthCubit, AuthState>(
+      listener: (context, state) {
+        if (state.status == AuthFormStatus.success) {
+          context.go(Routes.home);
+          return;
+        }
+
+        if (state.status == AuthFormStatus.failure && state.error != null) {
+          showErrorToast(
+            context,
+            localizeError(state.error!, AppLocalizations.of(context)),
+          );
+        }
+      },
+      builder: (context, state) {
+        final isLoading = state.status == AuthFormStatus.loading;
+
+        return AuthScaffold(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Align(
-                alignment: AlignmentDirectional.centerEnd,
-                child: TextButton.icon(
-                  onPressed: () => context.read<LocaleCubit>().toggle(),
-                  icon: const Icon(LucideIcons.languages, size: 18),
-                  label: Text(l10n.switchLanguage),
+              AuthHeader(title: l10n.loginTitle, subtitle: l10n.loginSubtitle),
+              verticalSpace(32),
+              Form(
+                key: _formKey,
+                child: Column(
+                  children: [
+                    AppTextField(
+                      controller: _phoneController,
+                      label: l10n.phoneLabel,
+                      hint: l10n.phoneHint,
+                      prefixIcon: const Icon(LucideIcons.phone),
+                      keyboardType: TextInputType.phone,
+                      textInputAction: TextInputAction.next,
+                      enabled: !isLoading,
+                      autofillHints: const [AutofillHints.telephoneNumber],
+                      validator: (value) => validatePhone(value, l10n),
+                    ),
+                    verticalSpace(16),
+                    AppTextField(
+                      controller: _passwordController,
+                      label: l10n.passwordLabel,
+                      prefixIcon: const Icon(LucideIcons.lock),
+                      obscureText: true,
+                      enabled: !isLoading,
+                      textInputAction: TextInputAction.done,
+                      autofillHints: const [AutofillHints.password],
+                      onFieldSubmitted: (_) => _submit(context),
+                      validator: (value) => validatePassword(value, l10n),
+                    ),
+                    verticalSpace(28),
+                    SizedBox(
+                      width: double.infinity,
+                      height: 54,
+                      child: FilledButton(
+                        onPressed: isLoading ? null : () => _submit(context),
+                        child: isLoading
+                            ? const SizedBox(
+                                width: 22,
+                                height: 22,
+                                child: CircularProgressIndicator(strokeWidth: 2.5),
+                              )
+                            : Text(l10n.loginButton),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              const Spacer(),
-              Container(
-                width: 72,
-                height: 72,
-                decoration: BoxDecoration(
-                  color: colorScheme.primaryContainer,
-                  borderRadius: BorderRadius.circular(22),
+              verticalSpace(16),
+              Center(
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      l10n.noAccount,
+                      style: textTheme.bodyMedium?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                    TextButton(
+                      onPressed: isLoading ? null : () => context.push(Routes.register),
+                      child: Text(l10n.createAccount),
+                    ),
+                  ],
                 ),
-                child: Icon(
-                  LucideIcons.userRound,
-                  size: 34,
-                  color: colorScheme.onPrimaryContainer,
-                ),
               ),
-              verticalSpace(24),
-              Text(
-                l10n.loginTitle,
-                style: textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w700),
-              ),
-              verticalSpace(8),
-              Text(
-                l10n.loginSubtitle,
-                style: textTheme.bodyLarge?.copyWith(color: colorScheme.onSurfaceVariant),
-              ),
-              verticalSpace(24),
-              Text(
-                l10n.phasePlaceholder,
-                style: textTheme.bodyMedium?.copyWith(color: colorScheme.outline),
-              ),
-              const Spacer(flex: 2),
             ],
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }

@@ -16,13 +16,19 @@ Flutter customer app for FixIt - book home repair jobs, track them, chat with th
    flutter pub get
    ```
 
-2. Create `.env` from `.env.example`:
+2. Create `.env` from `.env.example` and set the API URL for your target:
 
-   ```
-   API_BASE_URL=http://localhost:3000/api/v1
-   ```
+   | Target | `API_BASE_URL` |
+   | --- | --- |
+   | Physical device (same Wi-Fi) | `http://<YOUR-PC-LAN-IP>:3000/api/v1` |
+   | Android emulator | `http://10.0.2.2:3000/api/v1` |
+   | iOS simulator / desktop | `http://localhost:3000/api/v1` |
+   | Physical device over USB | `adb reverse tcp:3000 tcp:3000` then `http://localhost:3000/api/v1` |
 
-   Use `http://10.0.2.2:3000/api/v1` for the Android emulator.
+   For a physical device, also allow inbound port 3000 through the Windows firewall
+   (Node.js) and make sure the phone and PC are on the same network.
+   Cleartext HTTP is enabled for development in `AndroidManifest.xml`
+   (`usesCleartextTraffic`); remove it when the API is served over HTTPS.
 
 3. Generate localizations (also runs automatically on build):
 

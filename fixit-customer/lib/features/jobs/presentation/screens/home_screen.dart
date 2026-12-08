@@ -3,13 +3,14 @@ import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../core/helpers/secure_storage_helper.dart';
 import '../../../../core/helpers/spacing.dart';
 import '../../../../core/localization/locale_cubit.dart';
 import '../../../../core/routing/routes.dart';
 import '../../../../core/theme/theme_cubit.dart';
 import '../../../../core/theme/theme_state.dart';
+import '../../../../core/usecase/usecase.dart';
 import '../../../../dependency_injection.dart';
+import '../../../auth/domain/usecases/logout_usecase.dart';
 import '../../../../l10n/app_localizations.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -43,7 +44,7 @@ class HomeScreen extends StatelessWidget {
           ),
           IconButton(
             onPressed: () async {
-              await getIt<SecureStorageHelper>().clearTokens();
+              await getIt<LogoutUseCase>()(const NoParams());
               if (!context.mounted) return;
               context.go(Routes.login);
             },
