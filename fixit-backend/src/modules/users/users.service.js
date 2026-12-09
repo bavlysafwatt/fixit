@@ -59,7 +59,7 @@ const addAddress = async (userId, { label, districtId, details }) => {
     throw new AppError('Address limit reached', 409, 'ADDRESS_LIMIT');
   }
 
-  user.savedAddresses.push({ label, districtId, details });
+  user.savedAddresses.push({ label, district: districtId, details });
 
   await user.save();
 
@@ -81,7 +81,7 @@ const updateAddress = async (userId, addressId, { label, districtId, details }) 
 
   if (districtId !== undefined) {
     await validateDistrict(districtId);
-    address.districtId = districtId;
+    address.district = districtId;
   }
 
   if (label !== undefined) address.label = label;

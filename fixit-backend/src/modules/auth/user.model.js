@@ -13,7 +13,7 @@ const userSchema = new mongoose.Schema(
     savedAddresses: [
       {
         label: String,
-        districtId: mongoose.Schema.Types.ObjectId,
+        district: { type: mongoose.Schema.Types.ObjectId, ref: 'District' },
         details: String,
       },
     ],
@@ -26,6 +26,13 @@ const userSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
+
+userSchema.pre(/^find/, function () {
+  this.populate({
+    path: 'savedAddresses.district',
+    select: 'name cityId',
+  });
+});
 
 userSchema.set('toJSON', {
   virtuals: true,
