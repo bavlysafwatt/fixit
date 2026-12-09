@@ -6,6 +6,14 @@ import 'core/helpers/secure_storage_helper.dart';
 import 'core/localization/locale_cubit.dart';
 import 'core/routing/app_router.dart';
 import 'core/theme/theme_cubit.dart';
+import 'features/addresses/data/datasources/address_remote_data_source.dart';
+import 'features/addresses/data/repositories/address_repository_impl.dart';
+import 'features/addresses/domain/repositories/address_repository.dart';
+import 'features/addresses/domain/usecases/add_address_usecase.dart';
+import 'features/addresses/domain/usecases/delete_address_usecase.dart';
+import 'features/addresses/domain/usecases/update_address_usecase.dart';
+import 'features/addresses/presentation/cubit/address_form_cubit.dart';
+import 'features/addresses/presentation/cubit/addresses_cubit.dart';
 import 'features/auth/data/datasources/auth_remote_data_source.dart';
 import 'features/auth/data/repositories/auth_repository_impl.dart';
 import 'features/auth/domain/repositories/auth_repository.dart';
@@ -13,6 +21,17 @@ import 'features/auth/domain/usecases/login_usecase.dart';
 import 'features/auth/domain/usecases/logout_usecase.dart';
 import 'features/auth/domain/usecases/register_usecase.dart';
 import 'features/auth/presentation/cubit/auth_cubit.dart';
+import 'features/catalog/data/datasources/catalog_remote_data_source.dart';
+import 'features/catalog/data/repositories/catalog_repository_impl.dart';
+import 'features/catalog/domain/repositories/catalog_repository.dart';
+import 'features/catalog/domain/usecases/get_cities_usecase.dart';
+import 'features/catalog/domain/usecases/get_districts_usecase.dart';
+import 'features/profile/data/datasources/profile_remote_data_source.dart';
+import 'features/profile/data/repositories/profile_repository_impl.dart';
+import 'features/profile/domain/repositories/profile_repository.dart';
+import 'features/profile/domain/usecases/get_me_usecase.dart';
+import 'features/profile/domain/usecases/update_name_usecase.dart';
+import 'features/profile/presentation/cubit/profile_cubit.dart';
 import 'features/splash/data/datasources/splash_session_data_source.dart';
 import 'features/splash/data/repositories/splash_repository_impl.dart';
 import 'features/splash/domain/repositories/splash_repository.dart';
@@ -66,5 +85,67 @@ Future<void> setupDependencies() async {
   );
   getIt.registerFactory<AuthCubit>(
     () => AuthCubit(getIt<LoginUseCase>(), getIt<RegisterUseCase>()),
+  );
+
+  // Catalog
+  getIt.registerLazySingleton<CatalogRemoteDataSource>(
+    () => CatalogRemoteDataSource(getIt<ApiConsumer>()),
+  );
+  getIt.registerLazySingleton<CatalogRepository>(
+    () => CatalogRepositoryImpl(getIt<CatalogRemoteDataSource>()),
+  );
+  getIt.registerLazySingleton<GetCitiesUseCase>(
+    () => GetCitiesUseCase(getIt<CatalogRepository>()),
+  );
+  getIt.registerLazySingleton<GetDistrictsUseCase>(
+    () => GetDistrictsUseCase(getIt<CatalogRepository>()),
+  );
+
+  // Addresses
+  getIt.registerLazySingleton<AddressRemoteDataSource>(
+    () => AddressRemoteDataSource(getIt<ApiConsumer>()),
+  );
+  getIt.registerLazySingleton<AddressRepository>(
+    () => AddressRepositoryImpl(getIt<AddressRemoteDataSource>()),
+  );
+  getIt.registerLazySingleton<AddAddressUseCase>(
+    () => AddAddressUseCase(getIt<AddressRepository>()),
+  );
+  getIt.registerLazySingleton<UpdateAddressUseCase>(
+    () => UpdateAddressUseCase(getIt<AddressRepository>()),
+  );
+  getIt.registerLazySingleton<DeleteAddressUseCase>(
+    () => DeleteAddressUseCase(getIt<AddressRepository>()),
+  );
+  getIt.registerFactory<AddressesCubit>(
+    () => AddressesCubit(
+      getIt<GetMeUseCase>(),
+      getIt<DeleteAddressUseCase>(),
+    ),
+  );
+  getIt.registerFactory<AddressFormCubit>(
+    () => AddressFormCubit(
+      getIt<GetCitiesUseCase>(),
+      getIt<GetDistrictsUseCase>(),
+      getIt<AddAddressUseCase>(),
+      getIt<UpdateAddressUseCase>(),
+    ),
+  );
+
+  // Profile
+  getIt.registerLazySingleton<ProfileRemoteDataSource>(
+    () => ProfileRemoteDataSource(getIt<ApiConsumer>()),
+  );
+  getIt.registerLazySingleton<ProfileRepository>(
+    () => ProfileRepositoryImpl(getIt<ProfileRemoteDataSource>()),
+  );
+  getIt.registerLazySingleton<GetMeUseCase>(
+    () => GetMeUseCase(getIt<ProfileRepository>()),
+  );
+  getIt.registerLazySingleton<UpdateNameUseCase>(
+    () => UpdateNameUseCase(getIt<ProfileRepository>()),
+  );
+  getIt.registerFactory<ProfileCubit>(
+    () => ProfileCubit(getIt<GetMeUseCase>(), getIt<UpdateNameUseCase>()),
   );
 }

@@ -108,4 +108,94 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get logout => 'تسجيل الخروج';
+
+  @override
+  String get profileTitle => 'الملف الشخصي';
+
+  @override
+  String get preferencesSection => 'التفضيلات';
+
+  @override
+  String get accountSection => 'الحساب';
+
+  @override
+  String get editName => 'تعديل الاسم';
+
+  @override
+  String get nameUpdated => 'تم تحديث الاسم بنجاح';
+
+  @override
+  String get myAddresses => 'عناويني';
+
+  @override
+  String get languageLabel => 'اللغة';
+
+  @override
+  String get themeLabel => 'المظهر';
+
+  @override
+  String get darkMode => 'داكن';
+
+  @override
+  String get lightMode => 'فاتح';
+
+  @override
+  String get save => 'حفظ';
+
+  @override
+  String get cancel => 'إلغاء';
+
+  @override
+  String get addressesTitle => 'عناويني';
+
+  @override
+  String get addAddress => 'إضافة عنوان';
+
+  @override
+  String get editAddress => 'تعديل العنوان';
+
+  @override
+  String get deleteAddress => 'حذف العنوان';
+
+  @override
+  String get addressDeleted => 'تم حذف العنوان';
+
+  @override
+  String get addressSaved => 'تم حفظ العنوان';
+
+  @override
+  String get noAddresses => 'لا توجد عناوين محفوظة بعد';
+
+  @override
+  String get noAddressesHint => 'أضف عنوانًا لحجز الإصلاحات بشكل أسرع.';
+
+  @override
+  String get addressLabelField => 'الاسم (مثل المنزل، العمل)';
+
+  @override
+  String get addressDetailsField => 'تفاصيل العنوان';
+
+  @override
+  String get cityLabel => 'المدينة';
+
+  @override
+  String get districtLabel => 'المنطقة';
+
+  @override
+  String get selectCity => 'اختر المدينة';
+
+  @override
+  String get selectDistrict => 'اختر المنطقة';
+
+  @override
+  String get deleteAddressConfirm => 'هل تريد حذف هذا العنوان؟';
+
+  @override
+  String get required => 'مطلوب';
+
+  @override
+  String get addressLabelTooLong => 'الاسم يجب ألا يتجاوز 40 حرفًا';
+
+  @override
+  String get addressDetailsTooLong => 'التفاصيل يجب ألا تتجاوز 300 حرف';
 }

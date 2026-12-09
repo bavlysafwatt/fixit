@@ -49,3 +49,31 @@ String? validateName(String? value, AppLocalizations l10n) {
 
   return null;
 }
+
+String? validateAddressLabel(String? value, AppLocalizations l10n) {
+  final label = value?.trim() ?? '';
+
+  if (label.isEmpty) {
+    return l10n.required;
+  }
+
+  if (label.length > 40) {
+    return l10n.addressLabelTooLong;
+  }
+
+  return null;
+}
+
+String? validateAddressDetails(String? value, AppLocalizations l10n) {
+  final details = value?.trim() ?? '';
+
+  if (details.isEmpty) {
+    return l10n.required;
+  }
+
+  if (details.length > 300) {
+    return l10n.addressDetailsTooLong;
+  }
+
+  return null;
+}

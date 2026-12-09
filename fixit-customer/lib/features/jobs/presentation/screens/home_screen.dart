@@ -1,16 +1,9 @@
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/helpers/spacing.dart';
-import '../../../../core/localization/locale_cubit.dart';
 import '../../../../core/routing/routes.dart';
-import '../../../../core/theme/theme_cubit.dart';
-import '../../../../core/theme/theme_state.dart';
-import '../../../../core/usecase/usecase.dart';
-import '../../../../dependency_injection.dart';
-import '../../../auth/domain/usecases/logout_usecase.dart';
 import '../../../../l10n/app_localizations.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -27,29 +20,9 @@ class HomeScreen extends StatelessWidget {
         title: Text(l10n.homeTitle),
         actions: [
           IconButton(
-            onPressed: () => context.read<ThemeCubit>().toggleTheme(),
-            icon: BlocBuilder<ThemeCubit, ThemeState>(
-              builder: (context, state) => Icon(
-                state.themeMode == ThemeMode.dark
-                    ? LucideIcons.sun
-                    : LucideIcons.moon,
-              ),
-            ),
-            tooltip: l10n.switchTheme,
-          ),
-          IconButton(
-            onPressed: () => context.read<LocaleCubit>().toggle(),
-            icon: const Icon(LucideIcons.languages),
-            tooltip: l10n.switchLanguage,
-          ),
-          IconButton(
-            onPressed: () async {
-              await getIt<LogoutUseCase>()(const NoParams());
-              if (!context.mounted) return;
-              context.go(Routes.login);
-            },
-            icon: const Icon(LucideIcons.logOut),
-            tooltip: l10n.logout,
+            onPressed: () => context.push(Routes.profile),
+            icon: const Icon(LucideIcons.userRound),
+            tooltip: l10n.profileTitle,
           ),
         ],
       ),

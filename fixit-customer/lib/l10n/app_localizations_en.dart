@@ -108,4 +108,94 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get logout => 'Log out';
+
+  @override
+  String get profileTitle => 'Profile';
+
+  @override
+  String get preferencesSection => 'Preferences';
+
+  @override
+  String get accountSection => 'Account';
+
+  @override
+  String get editName => 'Edit name';
+
+  @override
+  String get nameUpdated => 'Name updated successfully';
+
+  @override
+  String get myAddresses => 'My addresses';
+
+  @override
+  String get languageLabel => 'Language';
+
+  @override
+  String get themeLabel => 'Theme';
+
+  @override
+  String get darkMode => 'Dark';
+
+  @override
+  String get lightMode => 'Light';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get addressesTitle => 'My addresses';
+
+  @override
+  String get addAddress => 'Add address';
+
+  @override
+  String get editAddress => 'Edit address';
+
+  @override
+  String get deleteAddress => 'Delete address';
+
+  @override
+  String get addressDeleted => 'Address deleted';
+
+  @override
+  String get addressSaved => 'Address saved';
+
+  @override
+  String get noAddresses => 'No saved addresses yet';
+
+  @override
+  String get noAddressesHint => 'Add an address to book repairs faster.';
+
+  @override
+  String get addressLabelField => 'Label (e.g. Home, Work)';
+
+  @override
+  String get addressDetailsField => 'Address details';
+
+  @override
+  String get cityLabel => 'City';
+
+  @override
+  String get districtLabel => 'District';
+
+  @override
+  String get selectCity => 'Select city';
+
+  @override
+  String get selectDistrict => 'Select district';
+
+  @override
+  String get deleteAddressConfirm => 'Delete this address?';
+
+  @override
+  String get required => 'Required';
+
+  @override
+  String get addressLabelTooLong => 'Label must be at most 40 characters';
+
+  @override
+  String get addressDetailsTooLong => 'Details must be at most 300 characters';
 }
