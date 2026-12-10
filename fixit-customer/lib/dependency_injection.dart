@@ -24,8 +24,15 @@ import 'features/auth/presentation/cubit/auth_cubit.dart';
 import 'features/catalog/data/datasources/catalog_remote_data_source.dart';
 import 'features/catalog/data/repositories/catalog_repository_impl.dart';
 import 'features/catalog/domain/repositories/catalog_repository.dart';
+import 'features/catalog/domain/usecases/get_categories_usecase.dart';
 import 'features/catalog/domain/usecases/get_cities_usecase.dart';
 import 'features/catalog/domain/usecases/get_districts_usecase.dart';
+import 'features/jobs/data/datasources/job_remote_data_source.dart';
+import 'features/jobs/data/repositories/job_repository_impl.dart';
+import 'features/jobs/domain/repositories/job_repository.dart';
+import 'features/jobs/domain/usecases/create_job_usecase.dart';
+import 'features/jobs/domain/usecases/upload_job_photo_usecase.dart';
+import 'features/jobs/presentation/cubit/create_job_cubit.dart';
 import 'features/profile/data/datasources/profile_remote_data_source.dart';
 import 'features/profile/data/repositories/profile_repository_impl.dart';
 import 'features/profile/domain/repositories/profile_repository.dart';
@@ -100,6 +107,9 @@ Future<void> setupDependencies() async {
   getIt.registerLazySingleton<GetDistrictsUseCase>(
     () => GetDistrictsUseCase(getIt<CatalogRepository>()),
   );
+  getIt.registerLazySingleton<GetCategoriesUseCase>(
+    () => GetCategoriesUseCase(getIt<CatalogRepository>()),
+  );
 
   // Addresses
   getIt.registerLazySingleton<AddressRemoteDataSource>(
@@ -129,6 +139,30 @@ Future<void> setupDependencies() async {
       getIt<GetDistrictsUseCase>(),
       getIt<AddAddressUseCase>(),
       getIt<UpdateAddressUseCase>(),
+    ),
+  );
+
+  // Jobs
+  getIt.registerLazySingleton<JobRemoteDataSource>(
+    () => JobRemoteDataSource(getIt<ApiConsumer>()),
+  );
+  getIt.registerLazySingleton<JobRepository>(
+    () => JobRepositoryImpl(getIt<JobRemoteDataSource>()),
+  );
+  getIt.registerLazySingleton<CreateJobUseCase>(
+    () => CreateJobUseCase(getIt<JobRepository>()),
+  );
+  getIt.registerLazySingleton<UploadJobPhotoUseCase>(
+    () => UploadJobPhotoUseCase(getIt<JobRepository>()),
+  );
+  getIt.registerFactory<CreateJobCubit>(
+    () => CreateJobCubit(
+      getIt<GetCategoriesUseCase>(),
+      getIt<GetCitiesUseCase>(),
+      getIt<GetDistrictsUseCase>(),
+      getIt<GetMeUseCase>(),
+      getIt<CreateJobUseCase>(),
+      getIt<UploadJobPhotoUseCase>(),
     ),
   );
 

@@ -77,3 +77,17 @@ String? validateAddressDetails(String? value, AppLocalizations l10n) {
 
   return null;
 }
+
+String? validateDescription(String? value, AppLocalizations l10n) {
+  final description = value?.trim() ?? '';
+
+  if (description.length < 10) {
+    return l10n.descriptionTooShort;
+  }
+
+  if (description.length > 2000) {
+    return l10n.descriptionTooLong;
+  }
+
+  return null;
+}

@@ -1,3 +1,4 @@
+import '../entities/category.dart';
 import '../entities/city.dart';
 import '../entities/district.dart';
 
@@ -6,5 +7,5 @@ abstract interface class CatalogRepository {
 
   Future<List<District>> getDistricts(String cityId);
 
-  Future<List<District>> getAllDistricts();
+  Future<List<Category>> getCategories();
 }

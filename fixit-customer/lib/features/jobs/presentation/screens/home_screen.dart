@@ -55,6 +55,11 @@ class HomeScreen extends StatelessWidget {
           ),
         ),
       ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => context.push(Routes.createJob),
+        icon: const Icon(LucideIcons.plus),
+        label: Text(l10n.newJob),
+      ),
     );
   }
 }

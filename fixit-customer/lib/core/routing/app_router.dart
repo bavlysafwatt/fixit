@@ -5,6 +5,7 @@ import '../../features/addresses/presentation/screens/address_form_screen.dart';
 import '../../features/addresses/presentation/screens/addresses_screen.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/auth/presentation/screens/register_screen.dart';
+import '../../features/jobs/presentation/screens/create_job_screen.dart';
 import '../../features/jobs/presentation/screens/home_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
 import '../../features/splash/presentation/pages/splash_screen.dart';
@@ -29,6 +30,10 @@ class AppRouter {
       GoRoute(
         path: Routes.home,
         builder: (_, _) => const HomeScreen(),
+      ),
+      GoRoute(
+        path: Routes.createJob,
+        builder: (_, _) => const CreateJobScreen(),
       ),
       GoRoute(
         path: Routes.profile,

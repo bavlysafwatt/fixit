@@ -1,3 +1,4 @@
+import '../../domain/entities/category.dart';
 import '../../domain/entities/city.dart';
 import '../../domain/entities/district.dart';
 import '../../domain/repositories/catalog_repository.dart';
@@ -9,6 +10,7 @@ class CatalogRepositoryImpl implements CatalogRepository {
   final CatalogRemoteDataSource _remoteDataSource;
 
   List<City>? _citiesCache;
+  List<Category>? _categoriesCache;
   final Map<String, List<District>> _districtsCache = {};
 
   @override
@@ -42,14 +44,17 @@ class CatalogRepositoryImpl implements CatalogRepository {
   }
 
   @override
-  Future<List<District>> getAllDistricts() async {
-    final cities = await getCities();
-    final all = <District>[];
-
-    for (final city in cities) {
-      all.addAll(await getDistricts(city.id));
+  Future<List<Category>> getCategories() async {
+    final cached = _categoriesCache;
+    if (cached != null) {
+      return cached;
     }
 
-    return all;
+    final categories = (await _remoteDataSource.getCategories())
+        .map((model) => model.toEntity())
+        .toList();
+
+    _categoriesCache = categories;
+    return categories;
   }
 }

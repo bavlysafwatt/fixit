@@ -198,4 +198,61 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get addressDetailsTooLong => 'التفاصيل يجب ألا تتجاوز 300 حرف';
+
+  @override
+  String get newJob => 'طلب جديد';
+
+  @override
+  String get categoryLabel => 'الفئة';
+
+  @override
+  String get selectCategory => 'اختر الفئة';
+
+  @override
+  String get locationSection => 'الموقع';
+
+  @override
+  String get jobDetailsSection => 'تفاصيل الطلب';
+
+  @override
+  String get descriptionLabel => 'صف المشكلة';
+
+  @override
+  String get chooseDateTime => 'اختر التاريخ والوقت';
+
+  @override
+  String get clear => 'مسح';
+
+  @override
+  String get photosLabel => 'الصور';
+
+  @override
+  String get addPhoto => 'إضافة صورة';
+
+  @override
+  String get jobCreated => 'تم إنشاء الطلب';
+
+  @override
+  String get jobCreatedPhotosFailed => 'تم إنشاء الطلب لكن فشل رفع بعض الصور';
+
+  @override
+  String get photoTooLarge => 'كل صورة يجب ألا تتجاوز 5 ميجابايت';
+
+  @override
+  String get maxPhotosReached => 'يمكنك إضافة 5 صور كحد أقصى';
+
+  @override
+  String get savedAddressesLabel => 'العناوين المحفوظة';
+
+  @override
+  String get descriptionTooShort => 'الوصف يجب أن يكون 10 أحرف على الأقل';
+
+  @override
+  String get descriptionTooLong => 'الوصف يجب ألا يتجاوز 2000 حرف';
+
+  @override
+  String get preferredTimeFuture => 'الوقت المفضل يجب أن يكون في المستقبل';
+
+  @override
+  String get createJobButton => 'إنشاء الطلب';
 }

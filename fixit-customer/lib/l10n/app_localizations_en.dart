@@ -198,4 +198,64 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addressDetailsTooLong => 'Details must be at most 300 characters';
+
+  @override
+  String get newJob => 'New job';
+
+  @override
+  String get categoryLabel => 'Category';
+
+  @override
+  String get selectCategory => 'Select category';
+
+  @override
+  String get locationSection => 'Location';
+
+  @override
+  String get jobDetailsSection => 'Job details';
+
+  @override
+  String get descriptionLabel => 'Describe the problem';
+
+  @override
+  String get chooseDateTime => 'Choose date and time';
+
+  @override
+  String get clear => 'Clear';
+
+  @override
+  String get photosLabel => 'Photos';
+
+  @override
+  String get addPhoto => 'Add photo';
+
+  @override
+  String get jobCreated => 'Job created';
+
+  @override
+  String get jobCreatedPhotosFailed =>
+      'Job created, but some photos failed to upload';
+
+  @override
+  String get photoTooLarge => 'Each photo must be 5 MB or less';
+
+  @override
+  String get maxPhotosReached => 'You can add up to 5 photos';
+
+  @override
+  String get savedAddressesLabel => 'Saved addresses';
+
+  @override
+  String get descriptionTooShort =>
+      'Description must be at least 10 characters';
+
+  @override
+  String get descriptionTooLong =>
+      'Description must be at most 2000 characters';
+
+  @override
+  String get preferredTimeFuture => 'Preferred time must be in the future';
+
+  @override
+  String get createJobButton => 'Create job';
 }

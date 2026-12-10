@@ -472,6 +472,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Details must be at most 300 characters'**
   String get addressDetailsTooLong;
+
+  /// No description provided for @newJob.
+  ///
+  /// In en, this message translates to:
+  /// **'New job'**
+  String get newJob;
+
+  /// No description provided for @categoryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get categoryLabel;
+
+  /// No description provided for @selectCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Select category'**
+  String get selectCategory;
+
+  /// No description provided for @locationSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get locationSection;
+
+  /// No description provided for @jobDetailsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Job details'**
+  String get jobDetailsSection;
+
+  /// No description provided for @descriptionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Describe the problem'**
+  String get descriptionLabel;
+
+  /// No description provided for @chooseDateTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose date and time'**
+  String get chooseDateTime;
+
+  /// No description provided for @clear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get clear;
+
+  /// No description provided for @photosLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos'**
+  String get photosLabel;
+
+  /// No description provided for @addPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Add photo'**
+  String get addPhoto;
+
+  /// No description provided for @jobCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Job created'**
+  String get jobCreated;
+
+  /// No description provided for @jobCreatedPhotosFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Job created, but some photos failed to upload'**
+  String get jobCreatedPhotosFailed;
+
+  /// No description provided for @photoTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Each photo must be 5 MB or less'**
+  String get photoTooLarge;
+
+  /// No description provided for @maxPhotosReached.
+  ///
+  /// In en, this message translates to:
+  /// **'You can add up to 5 photos'**
+  String get maxPhotosReached;
+
+  /// No description provided for @savedAddressesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved addresses'**
+  String get savedAddressesLabel;
+
+  /// No description provided for @descriptionTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Description must be at least 10 characters'**
+  String get descriptionTooShort;
+
+  /// No description provided for @descriptionTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Description must be at most 2000 characters'**
+  String get descriptionTooLong;
+
+  /// No description provided for @preferredTimeFuture.
+  ///
+  /// In en, this message translates to:
+  /// **'Preferred time must be in the future'**
+  String get preferredTimeFuture;
+
+  /// No description provided for @createJobButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Create job'**
+  String get createJobButton;
 }
 
 class _AppLocalizationsDelegate
