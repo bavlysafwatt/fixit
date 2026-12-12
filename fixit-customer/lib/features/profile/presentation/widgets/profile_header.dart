@@ -50,7 +50,9 @@ class ProfileHeader extends StatelessWidget {
               children: [
                 Text(
                   profile.name,
-                  style: textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+                  style: textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
                 verticalSpace(4),
                 Text(
@@ -65,10 +67,7 @@ class ProfileHeader extends StatelessWidget {
               ],
             ),
           ),
-          IconButton(
-            onPressed: onEdit,
-            icon: const Icon(LucideIcons.pencil),
-          ),
+          IconButton(onPressed: onEdit, icon: const Icon(LucideIcons.pencil)),
         ],
       ),
     );

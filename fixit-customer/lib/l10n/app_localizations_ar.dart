@@ -255,4 +255,79 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get createJobButton => 'إنشاء الطلب';
+
+  @override
+  String get jobDetailsTitle => 'تفاصيل الطلب';
+
+  @override
+  String get editJob => 'تعديل الطلب';
+
+  @override
+  String get cancelJob => 'إلغاء الطلب';
+
+  @override
+  String get cancelJobConfirm => 'هل أنت متأكد من إلغاء هذا الطلب؟';
+
+  @override
+  String get jobCancelled => 'تم إلغاء الطلب';
+
+  @override
+  String get jobUpdated => 'تم تحديث الطلب';
+
+  @override
+  String get reviewJob => 'تقييم الطلب';
+
+  @override
+  String get reviewSubmitted => 'شكرًا على تقييمك';
+
+  @override
+  String get reviewCommentLabel => 'تعليق (اختياري)';
+
+  @override
+  String get submitReview => 'إرسال التقييم';
+
+  @override
+  String get noJobs => 'لا توجد طلبات بعد';
+
+  @override
+  String get noJobsHint => 'أنشئ أول طلب إصلاح.';
+
+  @override
+  String get allJobs => 'الكل';
+
+  @override
+  String get statusPending => 'قيد الانتظار';
+
+  @override
+  String get statusAccepted => 'تم القبول';
+
+  @override
+  String get statusOnTheWay => 'في الطريق';
+
+  @override
+  String get statusInProgress => 'جاري العمل';
+
+  @override
+  String get statusCompleted => 'مكتمل';
+
+  @override
+  String get statusCancelled => 'ملغي';
+
+  @override
+  String get timelineTitle => 'سجل الحالة';
+
+  @override
+  String get technicianLabel => 'الفني';
+
+  @override
+  String get noRatings => 'لا توجد تقييمات بعد';
+
+  @override
+  String get preferredTimeLabel => 'الوقت المفضل (اختياري)';
+
+  @override
+  String get welcomeBack => 'مرحبًا بعودتك';
+
+  @override
+  String get homeSubtitle => 'ما الذي يحتاج إصلاحًا اليوم؟';
 }

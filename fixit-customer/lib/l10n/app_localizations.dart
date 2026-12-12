@@ -586,6 +586,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Create job'**
   String get createJobButton;
+
+  /// No description provided for @jobDetailsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Job details'**
+  String get jobDetailsTitle;
+
+  /// No description provided for @editJob.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit job'**
+  String get editJob;
+
+  /// No description provided for @cancelJob.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel job'**
+  String get cancelJob;
+
+  /// No description provided for @cancelJobConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to cancel this job?'**
+  String get cancelJobConfirm;
+
+  /// No description provided for @jobCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Job cancelled'**
+  String get jobCancelled;
+
+  /// No description provided for @jobUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Job updated'**
+  String get jobUpdated;
+
+  /// No description provided for @reviewJob.
+  ///
+  /// In en, this message translates to:
+  /// **'Review job'**
+  String get reviewJob;
+
+  /// No description provided for @reviewSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Thanks for your review'**
+  String get reviewSubmitted;
+
+  /// No description provided for @reviewCommentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Comment (optional)'**
+  String get reviewCommentLabel;
+
+  /// No description provided for @submitReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit review'**
+  String get submitReview;
+
+  /// No description provided for @noJobs.
+  ///
+  /// In en, this message translates to:
+  /// **'No jobs yet'**
+  String get noJobs;
+
+  /// No description provided for @noJobsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Create your first repair request.'**
+  String get noJobsHint;
+
+  /// No description provided for @allJobs.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get allJobs;
+
+  /// No description provided for @statusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get statusPending;
+
+  /// No description provided for @statusAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted'**
+  String get statusAccepted;
+
+  /// No description provided for @statusOnTheWay.
+  ///
+  /// In en, this message translates to:
+  /// **'On the way'**
+  String get statusOnTheWay;
+
+  /// No description provided for @statusInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get statusInProgress;
+
+  /// No description provided for @statusCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get statusCompleted;
+
+  /// No description provided for @statusCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get statusCancelled;
+
+  /// No description provided for @timelineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Timeline'**
+  String get timelineTitle;
+
+  /// No description provided for @technicianLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Technician'**
+  String get technicianLabel;
+
+  /// No description provided for @noRatings.
+  ///
+  /// In en, this message translates to:
+  /// **'No ratings yet'**
+  String get noRatings;
+
+  /// No description provided for @preferredTimeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Preferred time (optional)'**
+  String get preferredTimeLabel;
+
+  /// No description provided for @welcomeBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome back'**
+  String get welcomeBack;
+
+  /// No description provided for @homeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What needs fixing today?'**
+  String get homeSubtitle;
 }
 
 class _AppLocalizationsDelegate

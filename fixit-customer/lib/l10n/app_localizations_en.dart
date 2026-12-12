@@ -258,4 +258,79 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get createJobButton => 'Create job';
+
+  @override
+  String get jobDetailsTitle => 'Job details';
+
+  @override
+  String get editJob => 'Edit job';
+
+  @override
+  String get cancelJob => 'Cancel job';
+
+  @override
+  String get cancelJobConfirm => 'Are you sure you want to cancel this job?';
+
+  @override
+  String get jobCancelled => 'Job cancelled';
+
+  @override
+  String get jobUpdated => 'Job updated';
+
+  @override
+  String get reviewJob => 'Review job';
+
+  @override
+  String get reviewSubmitted => 'Thanks for your review';
+
+  @override
+  String get reviewCommentLabel => 'Comment (optional)';
+
+  @override
+  String get submitReview => 'Submit review';
+
+  @override
+  String get noJobs => 'No jobs yet';
+
+  @override
+  String get noJobsHint => 'Create your first repair request.';
+
+  @override
+  String get allJobs => 'All';
+
+  @override
+  String get statusPending => 'Pending';
+
+  @override
+  String get statusAccepted => 'Accepted';
+
+  @override
+  String get statusOnTheWay => 'On the way';
+
+  @override
+  String get statusInProgress => 'In progress';
+
+  @override
+  String get statusCompleted => 'Completed';
+
+  @override
+  String get statusCancelled => 'Cancelled';
+
+  @override
+  String get timelineTitle => 'Timeline';
+
+  @override
+  String get technicianLabel => 'Technician';
+
+  @override
+  String get noRatings => 'No ratings yet';
+
+  @override
+  String get preferredTimeLabel => 'Preferred time (optional)';
+
+  @override
+  String get welcomeBack => 'Welcome back';
+
+  @override
+  String get homeSubtitle => 'What needs fixing today?';
 }

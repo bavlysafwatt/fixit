@@ -7,4 +7,10 @@ abstract final class Routes {
   static const String addresses = '/addresses';
   static const String addressForm = '/addresses/form';
   static const String createJob = '/jobs/create';
+  static const String editJob = '/jobs/:id/edit';
+  static const String jobDetail = '/jobs/:id';
+
+  static String jobDetailPath(String jobId) => '/jobs/$jobId';
+
+  static String editJobPath(String jobId) => '/jobs/$jobId/edit';
 }

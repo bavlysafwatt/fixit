@@ -30,9 +30,17 @@ import 'features/catalog/domain/usecases/get_districts_usecase.dart';
 import 'features/jobs/data/datasources/job_remote_data_source.dart';
 import 'features/jobs/data/repositories/job_repository_impl.dart';
 import 'features/jobs/domain/repositories/job_repository.dart';
+import 'features/jobs/domain/usecases/cancel_job_usecase.dart';
 import 'features/jobs/domain/usecases/create_job_usecase.dart';
+import 'features/jobs/domain/usecases/get_job_usecase.dart';
+import 'features/jobs/domain/usecases/get_my_jobs_usecase.dart';
+import 'features/jobs/domain/usecases/review_job_usecase.dart';
+import 'features/jobs/domain/usecases/update_job_usecase.dart';
 import 'features/jobs/domain/usecases/upload_job_photo_usecase.dart';
 import 'features/jobs/presentation/cubit/create_job_cubit.dart';
+import 'features/jobs/presentation/cubit/edit_job_cubit.dart';
+import 'features/jobs/presentation/cubit/home_cubit.dart';
+import 'features/jobs/presentation/cubit/job_detail_cubit.dart';
 import 'features/profile/data/datasources/profile_remote_data_source.dart';
 import 'features/profile/data/repositories/profile_repository_impl.dart';
 import 'features/profile/domain/repositories/profile_repository.dart';
@@ -128,10 +136,7 @@ Future<void> setupDependencies() async {
     () => DeleteAddressUseCase(getIt<AddressRepository>()),
   );
   getIt.registerFactory<AddressesCubit>(
-    () => AddressesCubit(
-      getIt<GetMeUseCase>(),
-      getIt<DeleteAddressUseCase>(),
-    ),
+    () => AddressesCubit(getIt<GetMeUseCase>(), getIt<DeleteAddressUseCase>()),
   );
   getIt.registerFactory<AddressFormCubit>(
     () => AddressFormCubit(
@@ -163,6 +168,37 @@ Future<void> setupDependencies() async {
       getIt<GetMeUseCase>(),
       getIt<CreateJobUseCase>(),
       getIt<UploadJobPhotoUseCase>(),
+    ),
+  );
+  getIt.registerLazySingleton<GetMyJobsUseCase>(
+    () => GetMyJobsUseCase(getIt<JobRepository>()),
+  );
+  getIt.registerLazySingleton<GetJobUseCase>(
+    () => GetJobUseCase(getIt<JobRepository>()),
+  );
+  getIt.registerLazySingleton<UpdateJobUseCase>(
+    () => UpdateJobUseCase(getIt<JobRepository>()),
+  );
+  getIt.registerLazySingleton<CancelJobUseCase>(
+    () => CancelJobUseCase(getIt<JobRepository>()),
+  );
+  getIt.registerLazySingleton<ReviewJobUseCase>(
+    () => ReviewJobUseCase(getIt<JobRepository>()),
+  );
+  getIt.registerFactory<HomeCubit>(() => HomeCubit(getIt<GetMyJobsUseCase>()));
+  getIt.registerFactory<JobDetailCubit>(
+    () => JobDetailCubit(
+      getIt<GetJobUseCase>(),
+      getIt<CancelJobUseCase>(),
+      getIt<ReviewJobUseCase>(),
+    ),
+  );
+  getIt.registerFactory<EditJobCubit>(
+    () => EditJobCubit(
+      getIt<GetCategoriesUseCase>(),
+      getIt<GetCitiesUseCase>(),
+      getIt<GetDistrictsUseCase>(),
+      getIt<UpdateJobUseCase>(),
     ),
   );
 

@@ -7,6 +7,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/error/error_localizer.dart';
+import '../../../../core/helpers/date_time_picker.dart';
 import '../../../../core/helpers/spacing.dart';
 import '../../../../core/helpers/toast_helper.dart';
 import '../../../../core/routing/routes.dart';
@@ -66,32 +67,11 @@ class _CreateJobViewState extends State<_CreateJobView> {
   }
 
   Future<void> _pickPreferredTime() async {
-    final now = DateTime.now();
+    final picked = await pickFutureDateTime(context, initial: _preferredTime);
 
-    final date = await showDatePicker(
-      context: context,
-      initialDate: _preferredTime ?? now.add(const Duration(days: 1)),
-      firstDate: now,
-      lastDate: now.add(const Duration(days: 365)),
-    );
-    if (date == null || !mounted) return;
-
-    final time = await showTimePicker(
-      context: context,
-      initialTime: TimeOfDay.fromDateTime(
-        _preferredTime ?? now.add(const Duration(hours: 1)),
-      ),
-    );
-    if (time == null || !mounted) return;
-
-    final picked = DateTime(date.year, date.month, date.day, time.hour, time.minute);
-
-    if (!picked.isAfter(DateTime.now())) {
-      showErrorToast(context, AppLocalizations.of(context).preferredTimeFuture);
-      return;
+    if (picked != null && mounted) {
+      setState(() => _preferredTime = picked);
     }
-
-    setState(() => _preferredTime = picked);
   }
 
   Future<void> _pickPhotos() async {
