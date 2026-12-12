@@ -489,7 +489,9 @@ const mapJobResponse = async (job, view = 'full') => {
   const base = {
     id: job.id,
     category: category ? { id: category.id, name: category.name } : null,
-    district: district ? { id: district.id, name: district.name } : null,
+    district: district
+      ? { id: district.id, name: district.name, cityId: district.cityId.toString() }
+      : null,
     description: job.description,
     preferredTime: job.preferredTime,
     photos,

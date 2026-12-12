@@ -67,8 +67,7 @@ const updateJobSchema = z
         },
         { message: 'preferredTime must be a future ISO 8601 date with offset' }
       ),
-  })
-  .strict();
+  });
 
 const jobIdSchema = z.object({
   id: z.string({ error: 'Job ID is required' }).regex(/^[0-9a-fA-F]{24}$/, 'Invalid job ID'),
