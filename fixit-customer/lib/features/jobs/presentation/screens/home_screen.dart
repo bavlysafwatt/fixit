@@ -24,7 +24,9 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => getIt<HomeCubit>()..load(),
+      create: (_) => getIt<HomeCubit>()
+        ..load()
+        ..startRealtime(),
       child: const _HomeView(),
     );
   }
@@ -72,6 +74,14 @@ class _HomeViewState extends State<_HomeView> {
     }
   }
 
+  Future<void> _openCreateJob() async {
+    await context.push(Routes.createJob);
+
+    if (mounted) {
+      context.read<HomeCubit>().refresh();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -107,12 +117,7 @@ class _HomeViewState extends State<_HomeView> {
         ),
       ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () async {
-          await context.push(Routes.createJob);
-          if (context.mounted) {
-            context.read<HomeCubit>().refresh();
-          }
-        },
+        onPressed: _openCreateJob,
         icon: const Icon(LucideIcons.plus),
         label: Text(l10n.newJob),
       ),
@@ -137,7 +142,7 @@ class _HomeViewState extends State<_HomeView> {
     }
 
     if (state.jobs.isEmpty) {
-      return EmptyJobs(onCreate: () => context.push(Routes.createJob));
+      return EmptyJobs(onCreate: _openCreateJob);
     }
 
     return RefreshIndicator(

@@ -106,5 +106,9 @@
   "noRatings": "لا توجد تقييمات بعد",
   "preferredTimeLabel": "الوقت المفضل (اختياري)",
   "welcomeBack": "مرحبًا بعودتك",
-  "homeSubtitle": "ما الذي يحتاج إصلاحًا اليوم؟"
+  "homeSubtitle": "ما الذي يحتاج إصلاحًا اليوم؟",
+  "chatTitle": "المحادثة",
+  "chatClosed": "هذه المحادثة مغلقة",
+  "messageHint": "اكتب رسالة",
+  "noMessages": "لا توجد رسائل بعد"
 }

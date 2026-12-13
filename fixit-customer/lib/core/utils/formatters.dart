@@ -7,3 +7,7 @@ String formatDateTime(DateTime dateTime) {
 String formatDate(DateTime dateTime) {
   return DateFormat.yMMMd().format(dateTime.toLocal());
 }
+
+String formatTime(DateTime dateTime) {
+  return DateFormat.jm().format(dateTime.toLocal());
+}

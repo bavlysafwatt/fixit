@@ -333,4 +333,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeSubtitle => 'What needs fixing today?';
+
+  @override
+  String get chatTitle => 'Chat';
+
+  @override
+  String get chatClosed => 'This chat is closed';
+
+  @override
+  String get messageHint => 'Type a message';
+
+  @override
+  String get noMessages => 'No messages yet';
 }

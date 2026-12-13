@@ -736,6 +736,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'What needs fixing today?'**
   String get homeSubtitle;
+
+  /// No description provided for @chatTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat'**
+  String get chatTitle;
+
+  /// No description provided for @chatClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'This chat is closed'**
+  String get chatClosed;
+
+  /// No description provided for @messageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a message'**
+  String get messageHint;
+
+  /// No description provided for @noMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'No messages yet'**
+  String get noMessages;
 }
 
 class _AppLocalizationsDelegate

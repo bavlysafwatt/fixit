@@ -5,6 +5,7 @@ import '../../features/addresses/presentation/screens/address_form_screen.dart';
 import '../../features/addresses/presentation/screens/addresses_screen.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/auth/presentation/screens/register_screen.dart';
+import '../../features/chat/presentation/screens/chat_screen.dart';
 import '../../features/jobs/domain/entities/job.dart';
 import '../../features/jobs/presentation/screens/create_job_screen.dart';
 import '../../features/jobs/presentation/screens/edit_job_screen.dart';
@@ -55,6 +56,10 @@ class AppRouter {
       GoRoute(
         path: Routes.editJob,
         builder: (_, state) => EditJobScreen(job: state.extra as Job),
+      ),
+      GoRoute(
+        path: Routes.chat,
+        builder: (_, state) => ChatScreen(job: state.extra as Job),
       ),
       GoRoute(
         path: Routes.jobDetail,

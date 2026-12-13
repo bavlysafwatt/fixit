@@ -18,11 +18,13 @@ class JobDetailBody extends StatelessWidget {
     required this.job,
     required this.onCancel,
     required this.onReview,
+    required this.onChat,
   });
 
   final Job job;
   final VoidCallback onCancel;
   final VoidCallback onReview;
+  final VoidCallback onChat;
 
   @override
   Widget build(BuildContext context) {
@@ -117,6 +119,15 @@ class JobDetailBody extends StatelessWidget {
                 Text(l10n.technicianLabel, style: sectionTitle),
                 verticalSpace(10),
                 TechnicianCard(technician: job.technician!),
+                verticalSpace(12),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: onChat,
+                    icon: const Icon(LucideIcons.messageCircle, size: 18),
+                    label: Text(l10n.chatTitle),
+                  ),
+                ),
               ],
             ),
           ),

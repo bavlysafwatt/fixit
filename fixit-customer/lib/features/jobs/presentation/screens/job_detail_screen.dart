@@ -126,6 +126,7 @@ class _JobDetailView extends StatelessWidget {
                   job: job,
                   onCancel: () => _confirmCancel(context),
                   onReview: () => _openReview(context),
+                  onChat: () => context.push(Routes.chatPath(job.id), extra: job),
                 ),
         );
       },

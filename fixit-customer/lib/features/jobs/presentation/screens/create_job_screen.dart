@@ -148,7 +148,11 @@ class _CreateJobViewState extends State<_CreateJobView> {
             } else {
               showSuccessToast(context, l10n.jobCreated);
             }
-            context.go(Routes.home);
+            if (context.canPop()) {
+              context.pop(true);
+            } else {
+              context.go(Routes.home);
+            }
             return;
           }
 

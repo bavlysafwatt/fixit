@@ -1,5 +1,3 @@
-import 'package:fixit_customer/core/routing/routes.dart';
-import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -25,8 +23,8 @@ class HomeHeader extends StatelessWidget {
             children: [
               Text(
                 l10n.welcomeBack,
-                style: textTheme.titleMedium?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
+                style: textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.w700,
                 ),
               ),
               verticalSpace(4),
@@ -40,10 +38,18 @@ class HomeHeader extends StatelessWidget {
           ),
         ),
         horizontalSpace(12),
-        IconButton(
-          onPressed: () => context.push(Routes.profile),
-          icon: const Icon(LucideIcons.userRound),
-          tooltip: l10n.profileTitle,
+        InkWell(
+          onTap: onProfileTap,
+          borderRadius: BorderRadius.circular(30),
+          child: CircleAvatar(
+            radius: 20,
+            backgroundColor: colorScheme.primaryContainer,
+            child: Icon(
+              LucideIcons.userRound,
+              size: 22,
+              color: colorScheme.onPrimaryContainer,
+            ),
+          ),
         ),
       ],
     );

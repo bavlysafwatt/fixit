@@ -7,6 +7,7 @@ import '../../../../core/error/error_localizer.dart';
 import '../../../../core/helpers/spacing.dart';
 import '../../../../core/helpers/toast_helper.dart';
 import '../../../../core/localization/locale_cubit.dart';
+import '../../../../core/realtime/socket_service.dart';
 import '../../../../core/routing/routes.dart';
 import '../../../../core/theme/theme_cubit.dart';
 import '../../../../core/theme/theme_state.dart';
@@ -149,6 +150,7 @@ class _ProfileView extends StatelessWidget {
                     isDestructive: true,
                     onTap: () async {
                       await getIt<LogoutUseCase>()(const NoParams());
+                      getIt<SocketService>().disconnect();
                       if (context.mounted) {
                         context.go(Routes.login);
                       }

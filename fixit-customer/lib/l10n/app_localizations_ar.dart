@@ -330,4 +330,16 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get homeSubtitle => 'ما الذي يحتاج إصلاحًا اليوم؟';
+
+  @override
+  String get chatTitle => 'المحادثة';
+
+  @override
+  String get chatClosed => 'هذه المحادثة مغلقة';
+
+  @override
+  String get messageHint => 'اكتب رسالة';
+
+  @override
+  String get noMessages => 'لا توجد رسائل بعد';
 }

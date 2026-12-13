@@ -2,8 +2,10 @@ import 'package:get_it/get_it.dart';
 
 import 'core/api/api_consumer.dart';
 import 'core/api/dio_consumer.dart';
+import 'core/api/token_refresher.dart';
 import 'core/helpers/secure_storage_helper.dart';
 import 'core/localization/locale_cubit.dart';
+import 'core/realtime/socket_service.dart';
 import 'core/routing/app_router.dart';
 import 'core/theme/theme_cubit.dart';
 import 'features/addresses/data/datasources/address_remote_data_source.dart';
@@ -27,6 +29,12 @@ import 'features/catalog/domain/repositories/catalog_repository.dart';
 import 'features/catalog/domain/usecases/get_categories_usecase.dart';
 import 'features/catalog/domain/usecases/get_cities_usecase.dart';
 import 'features/catalog/domain/usecases/get_districts_usecase.dart';
+import 'features/chat/data/datasources/chat_remote_data_source.dart';
+import 'features/chat/data/repositories/chat_repository_impl.dart';
+import 'features/chat/domain/repositories/chat_repository.dart';
+import 'features/chat/domain/usecases/get_messages_usecase.dart';
+import 'features/chat/domain/usecases/send_message_usecase.dart';
+import 'features/chat/presentation/cubit/chat_cubit.dart';
 import 'features/jobs/data/datasources/job_remote_data_source.dart';
 import 'features/jobs/data/repositories/job_repository_impl.dart';
 import 'features/jobs/domain/repositories/job_repository.dart';
@@ -58,12 +66,18 @@ final getIt = GetIt.instance;
 Future<void> setupDependencies() async {
   // Core
   getIt.registerLazySingleton<SecureStorageHelper>(() => SecureStorageHelper());
+  getIt.registerLazySingleton<TokenRefresher>(
+    () => TokenRefresher(getIt<SecureStorageHelper>()),
+  );
   getIt.registerLazySingleton<ApiConsumer>(
-    () => DioConsumer(getIt<SecureStorageHelper>()),
+    () => DioConsumer(getIt<SecureStorageHelper>(), getIt<TokenRefresher>()),
   );
   getIt.registerLazySingleton<AppRouter>(() => AppRouter());
   getIt.registerLazySingleton<ThemeCubit>(() => ThemeCubit());
   getIt.registerLazySingleton<LocaleCubit>(() => LocaleCubit());
+  getIt.registerLazySingleton<SocketService>(
+    () => SocketService(getIt<TokenRefresher>()),
+  );
 
   // Splash
   getIt.registerLazySingleton<SplashSessionDataSource>(
@@ -185,12 +199,18 @@ Future<void> setupDependencies() async {
   getIt.registerLazySingleton<ReviewJobUseCase>(
     () => ReviewJobUseCase(getIt<JobRepository>()),
   );
-  getIt.registerFactory<HomeCubit>(() => HomeCubit(getIt<GetMyJobsUseCase>()));
+  getIt.registerFactory<HomeCubit>(
+    () => HomeCubit(
+      getIt<GetMyJobsUseCase>(),
+      getIt<SocketService>(),
+    ),
+  );
   getIt.registerFactory<JobDetailCubit>(
     () => JobDetailCubit(
       getIt<GetJobUseCase>(),
       getIt<CancelJobUseCase>(),
       getIt<ReviewJobUseCase>(),
+      getIt<SocketService>(),
     ),
   );
   getIt.registerFactory<EditJobCubit>(
@@ -199,6 +219,28 @@ Future<void> setupDependencies() async {
       getIt<GetCitiesUseCase>(),
       getIt<GetDistrictsUseCase>(),
       getIt<UpdateJobUseCase>(),
+    ),
+  );
+
+  // Chat
+  getIt.registerLazySingleton<ChatRemoteDataSource>(
+    () => ChatRemoteDataSource(getIt<ApiConsumer>()),
+  );
+  getIt.registerLazySingleton<ChatRepository>(
+    () => ChatRepositoryImpl(getIt<ChatRemoteDataSource>()),
+  );
+  getIt.registerLazySingleton<GetMessagesUseCase>(
+    () => GetMessagesUseCase(getIt<ChatRepository>()),
+  );
+  getIt.registerLazySingleton<SendMessageUseCase>(
+    () => SendMessageUseCase(getIt<ChatRepository>()),
+  );
+  getIt.registerFactory<ChatCubit>(
+    () => ChatCubit(
+      getIt<GetMessagesUseCase>(),
+      getIt<SendMessageUseCase>(),
+      getIt<GetJobUseCase>(),
+      getIt<SocketService>(),
     ),
   );
 

@@ -106,5 +106,9 @@
   "noRatings": "No ratings yet",
   "preferredTimeLabel": "Preferred time (optional)",
   "welcomeBack": "Welcome back",
-  "homeSubtitle": "What needs fixing today?"
+  "homeSubtitle": "What needs fixing today?",
+  "chatTitle": "Chat",
+  "chatClosed": "This chat is closed",
+  "messageHint": "Type a message",
+  "noMessages": "No messages yet"
 }

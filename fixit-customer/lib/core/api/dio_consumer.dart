@@ -6,9 +6,10 @@ import '../helpers/secure_storage_helper.dart';
 import 'api_consumer.dart';
 import 'app_interceptors.dart';
 import 'status_code.dart';
+import 'token_refresher.dart';
 
 class DioConsumer implements ApiConsumer {
-  DioConsumer(this._secureStorage)
+  DioConsumer(this._secureStorage, this._tokenRefresher)
       : _dio = Dio(
           BaseOptions(
             baseUrl: dotenv.get(
@@ -21,12 +22,13 @@ class DioConsumer implements ApiConsumer {
           ),
         ) {
     _dio.interceptors.add(
-      AppInterceptors(_secureStorage, _dio),
+      AppInterceptors(_secureStorage, _tokenRefresher, _dio),
     );
   }
 
   final Dio _dio;
   final SecureStorageHelper _secureStorage;
+  final TokenRefresher _tokenRefresher;
 
   @override
   Future<dynamic> get(
