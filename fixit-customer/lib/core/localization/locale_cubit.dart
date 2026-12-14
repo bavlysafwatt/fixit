@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../helpers/shared_pref_helper.dart';
@@ -12,15 +13,25 @@ class LocaleCubit extends Cubit<Locale?> {
     if (savedLocale != null && savedLocale.isNotEmpty) {
       emit(Locale(savedLocale));
     }
+
+    Intl.defaultLocale =
+        (state ?? WidgetsBinding.instance.platformDispatcher.locale)
+            .toLanguageTag();
   }
 
   void setLocale(Locale? locale) {
     emit(locale);
+    Intl.defaultLocale =
+        (locale ?? WidgetsBinding.instance.platformDispatcher.locale)
+            .toLanguageTag();
 
     if (locale == null) {
       SharedPrefHelper.remove(key: Constants.localeKey);
     } else {
-      SharedPrefHelper.setData(key: Constants.localeKey, value: locale.languageCode);
+      SharedPrefHelper.setData(
+        key: Constants.localeKey,
+        value: locale.languageCode,
+      );
     }
   }
 

@@ -1,6 +1,8 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../l10n/app_localizations.dart';
+
 /// The single text field used across the app.
 /// Filled and rounded, with an optional built-in password visibility toggle.
 class AppTextField extends StatefulWidget {
@@ -45,6 +47,7 @@ class _AppTextFieldState extends State<AppTextField> {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context);
     final borderRadius = BorderRadius.circular(16);
 
     return TextFormField(
@@ -66,6 +69,7 @@ class _AppTextFieldState extends State<AppTextField> {
         suffixIcon: widget.obscureText
             ? IconButton(
                 onPressed: () => setState(() => _obscured = !_obscured),
+                tooltip: _obscured ? l10n.showPassword : l10n.hidePassword,
                 icon: Icon(
                   _obscured ? LucideIcons.eye : LucideIcons.eyeOff,
                   size: 20,

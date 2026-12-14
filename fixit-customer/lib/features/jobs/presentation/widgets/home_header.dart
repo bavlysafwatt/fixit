@@ -38,16 +38,20 @@ class HomeHeader extends StatelessWidget {
           ),
         ),
         horizontalSpace(12),
-        InkWell(
-          onTap: onProfileTap,
-          borderRadius: BorderRadius.circular(30),
-          child: CircleAvatar(
-            radius: 20,
-            backgroundColor: colorScheme.primaryContainer,
-            child: Icon(
-              LucideIcons.userRound,
-              size: 22,
-              color: colorScheme.onPrimaryContainer,
+        Semantics(
+          button: true,
+          label: l10n.profileTitle,
+          child: InkWell(
+            onTap: onProfileTap,
+            borderRadius: BorderRadius.circular(30),
+            child: CircleAvatar(
+              radius: 20,
+              backgroundColor: colorScheme.primaryContainer,
+              child: Icon(
+                LucideIcons.userRound,
+                size: 22,
+                color: colorScheme.onPrimaryContainer,
+              ),
             ),
           ),
         ),

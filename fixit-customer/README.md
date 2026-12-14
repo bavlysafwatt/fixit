@@ -42,6 +42,21 @@ Flutter customer app for FixIt - book home repair jobs, track them, chat with th
    flutter run
    ```
 
+## Build for release
+
+1. Set the production API URL in `.env` (it is bundled as an asset, so it must
+   be correct before building - it is not a secret, but it is readable from the APK).
+2. Configure a signing keystore (the default template signs release with debug keys):
+   - create `android/key.properties` (gitignored) with `storeFile`, `storePassword`, `keyAlias`, `keyPassword`
+   - add a `signingConfigs` block in `android/app/build.gradle.kts` and use it for `release`
+3. Build:
+
+   ```
+   flutter build apk --release
+   # or
+   flutter build appbundle --release
+   ```
+
 ## Firebase (push notifications)
 
 Not configured yet. Once the Firebase project exists:
@@ -56,8 +71,8 @@ The app runs without Firebase - push is simply disabled.
 
 ## Fonts
 
-IBM Plex Sans Arabic is expected in `assets/fonts/`. Until the files are
-added, the app falls back to the default font.
+IBM Plex Sans Arabic lives in `assets/fonts/` (7 weights) and is declared in
+`pubspec.yaml`.
 
 ## Project structure
 

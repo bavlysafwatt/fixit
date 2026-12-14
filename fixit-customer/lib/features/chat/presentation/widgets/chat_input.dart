@@ -94,6 +94,7 @@ class _ChatInputState extends State<ChatInput> {
             horizontalSpace(8),
             IconButton.filled(
               onPressed: widget.enabled && !widget.isSending ? _send : null,
+              tooltip: l10n.send,
               icon: widget.isSending
                   ? const SizedBox(
                       width: 18,

@@ -48,6 +48,7 @@ class AuthScaffold extends StatelessWidget {
                     if (showBackButton)
                       IconButton(
                         onPressed: () => context.pop(),
+                        tooltip: MaterialLocalizations.of(context).backButtonTooltip,
                         icon: Icon(
                           isRtl
                               ? LucideIcons.arrowRight

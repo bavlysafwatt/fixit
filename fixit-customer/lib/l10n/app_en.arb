@@ -111,5 +111,8 @@
   "chatClosed": "This chat is closed",
   "messageHint": "Type a message",
   "noMessages": "No messages yet",
-  "newMessage": "New message"
+  "newMessage": "New message",
+  "showPassword": "Show password",
+  "hidePassword": "Hide password",
+  "send": "Send"
 }

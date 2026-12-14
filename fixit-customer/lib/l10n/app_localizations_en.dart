@@ -348,4 +348,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get newMessage => 'New message';
+
+  @override
+  String get showPassword => 'Show password';
+
+  @override
+  String get hidePassword => 'Hide password';
+
+  @override
+  String get send => 'Send';
 }

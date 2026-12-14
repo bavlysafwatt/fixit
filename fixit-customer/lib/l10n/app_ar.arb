@@ -111,5 +111,8 @@
   "chatClosed": "هذه المحادثة مغلقة",
   "messageHint": "اكتب رسالة",
   "noMessages": "لا توجد رسائل بعد",
-  "newMessage": "رسالة جديدة"
+  "newMessage": "رسالة جديدة",
+  "showPassword": "إظهار كلمة المرور",
+  "hidePassword": "إخفاء كلمة المرور",
+  "send": "إرسال"
 }
