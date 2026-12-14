@@ -345,4 +345,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noMessages => 'No messages yet';
+
+  @override
+  String get newMessage => 'New message';
 }

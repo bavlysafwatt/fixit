@@ -110,5 +110,6 @@
   "chatTitle": "المحادثة",
   "chatClosed": "هذه المحادثة مغلقة",
   "messageHint": "اكتب رسالة",
-  "noMessages": "لا توجد رسائل بعد"
+  "noMessages": "لا توجد رسائل بعد",
+  "newMessage": "رسالة جديدة"
 }

@@ -342,4 +342,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get noMessages => 'لا توجد رسائل بعد';
+
+  @override
+  String get newMessage => 'رسالة جديدة';
 }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -6,6 +8,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/error/error_localizer.dart';
 import '../../../../core/helpers/spacing.dart';
 import '../../../../core/helpers/toast_helper.dart';
+import '../../../../core/notifications/push_event.dart';
+import '../../../../core/notifications/push_service.dart';
 import '../../../../core/routing/routes.dart';
 import '../../../../core/widgets/error_view.dart';
 import '../../../../dependency_injection.dart';
@@ -42,17 +46,50 @@ class _HomeView extends StatefulWidget {
 class _HomeViewState extends State<_HomeView> {
   final ScrollController _scrollController = ScrollController();
 
+  late final PushService _pushService;
+  StreamSubscription<PushEvent>? _foregroundSubscription;
+  StreamSubscription<PushEvent>? _openedSubscription;
+
   @override
   void initState() {
     super.initState();
     _scrollController.addListener(_onScroll);
+
+    _pushService = getIt<PushService>();
+    _foregroundSubscription = _pushService.foregroundStream.listen(
+      _onPushForeground,
+    );
+    _openedSubscription = _pushService.openedStream.listen(_onPushOpened);
+    _pushService.initialize();
   }
 
   @override
   void dispose() {
+    _foregroundSubscription?.cancel();
+    _openedSubscription?.cancel();
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
     super.dispose();
+  }
+
+  void _onPushForeground(PushEvent event) {
+    if (!mounted) return;
+
+    final l10n = AppLocalizations.of(context);
+    showInfoToast(
+      context,
+      event.type == PushEvent.messageNew ? l10n.newMessage : l10n.jobUpdated,
+    );
+  }
+
+  void _onPushOpened(PushEvent event) {
+    if (!mounted) return;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        context.push(Routes.jobDetailPath(event.jobId));
+      }
+    });
   }
 
   void _onScroll() {

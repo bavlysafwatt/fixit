@@ -110,5 +110,6 @@
   "chatTitle": "Chat",
   "chatClosed": "This chat is closed",
   "messageHint": "Type a message",
-  "noMessages": "No messages yet"
+  "noMessages": "No messages yet",
+  "newMessage": "New message"
 }

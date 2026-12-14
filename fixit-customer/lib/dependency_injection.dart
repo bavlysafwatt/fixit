@@ -5,6 +5,7 @@ import 'core/api/dio_consumer.dart';
 import 'core/api/token_refresher.dart';
 import 'core/helpers/secure_storage_helper.dart';
 import 'core/localization/locale_cubit.dart';
+import 'core/notifications/push_service.dart';
 import 'core/realtime/socket_service.dart';
 import 'core/routing/app_router.dart';
 import 'core/theme/theme_cubit.dart';
@@ -77,6 +78,9 @@ Future<void> setupDependencies() async {
   getIt.registerLazySingleton<LocaleCubit>(() => LocaleCubit());
   getIt.registerLazySingleton<SocketService>(
     () => SocketService(getIt<TokenRefresher>()),
+  );
+  getIt.registerLazySingleton<PushService>(
+    () => PushService(getIt<ApiConsumer>()),
   );
 
   // Splash
