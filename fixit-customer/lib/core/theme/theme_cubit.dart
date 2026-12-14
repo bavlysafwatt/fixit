@@ -34,7 +34,9 @@ class ThemeCubit extends Cubit<ThemeState> {
   );
 
   void _loadSavedTheme() {
-    final savedMode = SharedPrefHelper.getString(key: Constants.themeKey);
+    final savedMode =
+        SharedPrefHelper.getString(key: Constants.themeKey) ??
+        ThemeMode.light.name;
 
     for (final mode in ThemeMode.values) {
       if (mode.name == savedMode) {
