@@ -1,0 +1,35 @@
+<resources>
+    <string name="app_name">FixIt Technician</string>
+    <string name="splash_tagline">إصلاح منزلك بسهولة</string>
+    <string name="welcome_back">مرحبًا بعودتك</string>
+    <string name="login_subtitle">سجّل الدخول لإيجاد طلبات إصلاح</string>
+    <string name="register_title">أنشئ حسابك</string>
+    <string name="register_subtitle">انضم إلى FixIt كفني</string>
+    <string name="name_label">الاسم بالكامل</string>
+    <string name="phone_label">رقم الهاتف</string>
+    <string name="password_label">كلمة المرور</string>
+    <string name="phone_hint">+20 100 000 0000</string>
+    <string name="login">تسجيل الدخول</string>
+    <string name="register">إنشاء حساب</string>
+    <string name="no_account">جديد في FixIt؟</string>
+    <string name="create_account">إنشاء حساب</string>
+    <string name="have_account">لديك حساب بالفعل؟</string>
+    <string name="available_jobs">الطلبات المتاحة</string>
+    <string name="my_jobs">طلباتي</string>
+    <string name="profile">الملف الشخصي</string>
+    <string name="no_jobs_yet">لا توجد طلبات بعد</string>
+    <string name="no_jobs_hint">ستظهر طلبات الإصلاح الجديدة هنا.</string>
+    <string name="switch_language">English</string>
+    <string name="switch_theme">تبديل المظهر</string>
+    <string name="retry">إعادة المحاولة</string>
+    <string name="logout">تسجيل الخروج</string>
+    <string name="technician_setup">إعداد الفني</string>
+    <string name="availability">متاح للعمل</string>
+    <string name="dark_mode">الوضع الداكن</string>
+    <string name="light_mode">الوضع الفاتح</string>
+    <string name="language">اللغة</string>
+    <string name="theme">المظهر</string>
+    <string name="preferences">التفضيلات</string>
+    <string name="account">الحساب</string>
+    <string name="phase_placeholder">سيتم بناء هذه الشاشة في المرحلة التالية.</string>
+</resources>

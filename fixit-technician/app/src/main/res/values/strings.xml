@@ -1,3 +1,35 @@
 <resources>
     <string name="app_name">FixIt Technician</string>
+    <string name="splash_tagline">Home repair, made easy</string>
+    <string name="welcome_back">Welcome back</string>
+    <string name="login_subtitle">Sign in to find repair jobs</string>
+    <string name="register_title">Create your account</string>
+    <string name="register_subtitle">Join FixIt as a technician</string>
+    <string name="name_label">Full name</string>
+    <string name="phone_label">Phone number</string>
+    <string name="password_label">Password</string>
+    <string name="phone_hint">+20 100 000 0000</string>
+    <string name="login">Sign in</string>
+    <string name="register">Create account</string>
+    <string name="no_account">New to FixIt?</string>
+    <string name="create_account">Create an account</string>
+    <string name="have_account">Already have an account?</string>
+    <string name="available_jobs">Available jobs</string>
+    <string name="my_jobs">My jobs</string>
+    <string name="profile">Profile</string>
+    <string name="no_jobs_yet">No jobs yet</string>
+    <string name="no_jobs_hint">New repair requests will appear here.</string>
+    <string name="switch_language">العربية</string>
+    <string name="switch_theme">Switch theme</string>
+    <string name="retry">Retry</string>
+    <string name="logout">Log out</string>
+    <string name="technician_setup">Technician setup</string>
+    <string name="availability">Available for work</string>
+    <string name="dark_mode">Dark mode</string>
+    <string name="light_mode">Light mode</string>
+    <string name="language">Language</string>
+    <string name="theme">Theme</string>
+    <string name="preferences">Preferences</string>
+    <string name="account">Account</string>
+    <string name="phase_placeholder">This screen will be built in the next phase.</string>
 </resources>
