@@ -2,6 +2,8 @@ package com.bavly.fixit_technician.core.di
 
 import com.bavly.fixit_technician.BuildConfig
 import com.bavly.fixit_technician.core.network.AuthInterceptor
+import com.bavly.fixit_technician.core.network.RefreshTokenApi
+import com.bavly.fixit_technician.core.network.TokenAuthenticator
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
 import dagger.Module
@@ -38,9 +40,11 @@ object NetworkModule {
     @Singleton
     fun provideOkHttpClient(
         authInterceptor: AuthInterceptor,
+        tokenAuthenticator: TokenAuthenticator,
         loggingInterceptor: HttpLoggingInterceptor,
     ): OkHttpClient = OkHttpClient.Builder()
         .addInterceptor(authInterceptor)
+        .authenticator(tokenAuthenticator)
         .addInterceptor(loggingInterceptor)
         .connectTimeout(15, TimeUnit.SECONDS)
         .readTimeout(30, TimeUnit.SECONDS)
@@ -54,4 +58,9 @@ object NetworkModule {
             .client(okHttpClient)
             .addConverterFactory(GsonConverterFactory.create(gson))
             .build()
+
+    @Provides
+    @Singleton
+    fun provideRefreshTokenApi(retrofit: Retrofit): RefreshTokenApi =
+        retrofit.create(RefreshTokenApi::class.java)
 }

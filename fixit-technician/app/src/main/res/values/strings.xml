@@ -32,4 +32,17 @@
     <string name="preferences">Preferences</string>
     <string name="account">Account</string>
     <string name="phase_placeholder">This screen will be built in the next phase.</string>
+    <string name="invalid_credentials">Phone number or password is incorrect</string>
+    <string name="phone_taken">This phone number is already registered</string>
+    <string name="network_error">No internet connection. Check your connection and try again.</string>
+    <string name="something_went_wrong">Something went wrong. Please try again.</string>
+    <string name="too_many_requests">Too many attempts. Please try again later.</string>
+    <string name="phone_required">Phone number is required</string>
+    <string name="phone_invalid">Enter a valid phone number (e.g. +201234567890)</string>
+    <string name="password_required">Password is required</string>
+    <string name="password_too_short">Password must be at least 8 characters</string>
+    <string name="password_too_long">Password must be at most 128 characters</string>
+    <string name="name_too_short">Name must be at least 2 characters</string>
+    <string name="name_too_long">Name must be at most 60 characters</string>
+    <string name="session_expired">Your session expired, please sign in again</string>
 </resources>

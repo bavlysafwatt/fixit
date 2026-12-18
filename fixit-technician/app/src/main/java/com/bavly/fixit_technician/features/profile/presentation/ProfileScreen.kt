@@ -19,6 +19,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -26,7 +27,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bavly.fixit_technician.R
 import com.bavly.fixit_technician.core.localization.LanguageViewModel
@@ -35,13 +36,22 @@ import com.composables.icons.lucide.ChevronLeft
 import com.composables.icons.lucide.ChevronRight
 import com.composables.icons.lucide.CircleCheck
 import com.composables.icons.lucide.Languages
+import com.composables.icons.lucide.LogOut
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.Wrench
 
 @Composable
-fun ProfileScreen(viewModel: LanguageViewModel = hiltViewModel()) {
+fun ProfileScreen(
+    onLoggedOut: () -> Unit,
+    viewModel: LanguageViewModel = hiltViewModel(),
+    profileViewModel: ProfileViewModel = hiltViewModel(),
+) {
     val languageCode by viewModel.languageCode.collectAsStateWithLifecycle()
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+
+    LaunchedEffect(Unit) {
+        profileViewModel.loggedOut.collect { onLoggedOut() }
+    }
 
     Column(
         modifier = Modifier
@@ -83,6 +93,17 @@ fun ProfileScreen(viewModel: LanguageViewModel = hiltViewModel()) {
                 trailing = {
                     Switch(checked = false, onCheckedChange = null, enabled = false)
                 },
+            )
+        }
+
+        Spacer(Modifier.height(20.dp))
+
+        ProfileCard {
+            SettingsRow(
+                icon = Lucide.LogOut,
+                title = stringResource(R.string.logout),
+                isDestructive = true,
+                onClick = profileViewModel::logout,
             )
         }
     }

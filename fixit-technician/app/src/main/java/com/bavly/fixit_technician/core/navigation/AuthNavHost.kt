@@ -9,17 +9,22 @@ import com.bavly.fixit_technician.features.auth.presentation.login.LoginScreen
 import com.bavly.fixit_technician.features.auth.presentation.register.RegisterScreen
 
 @Composable
-fun AuthNavHost(navController: NavHostController = rememberNavController()) {
+fun AuthNavHost(
+    onAuthenticated: () -> Unit,
+    navController: NavHostController = rememberNavController(),
+) {
     NavHost(navController = navController, startDestination = Route.Login) {
         composable<Route.Login> {
             LoginScreen(
                 onRegisterClick = { navController.navigate(Route.Register) },
+                onLoggedIn = onAuthenticated,
             )
         }
 
         composable<Route.Register> {
             RegisterScreen(
                 onBack = { navController.popBackStack() },
+                onRegistered = onAuthenticated,
             )
         }
     }

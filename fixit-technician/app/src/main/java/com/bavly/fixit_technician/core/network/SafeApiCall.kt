@@ -7,6 +7,9 @@ import retrofit2.HttpException
 suspend fun <T> safeApiCall(block: suspend () -> T): Result<T> {
     return try {
         Result.Success(block())
+    } catch (exception: AppError) {
+        // Already a mapped app error - keep it as is.
+        Result.Error(exception)
     } catch (exception: HttpException) {
         when (exception.code()) {
             401 -> Result.Error(AppError.Unauthorized())

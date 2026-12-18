@@ -30,7 +30,10 @@ import com.composables.icons.lucide.UserRound
 import com.composables.icons.lucide.Wrench
 
 @Composable
-fun MainNavHost(navController: NavHostController = rememberNavController()) {
+fun MainNavHost(
+    onLoggedOut: () -> Unit,
+    navController: NavHostController = rememberNavController(),
+) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
 
@@ -67,7 +70,7 @@ fun MainNavHost(navController: NavHostController = rememberNavController()) {
         ) {
             composable<Route.AvailableJobs> { AvailableJobsScreen() }
             composable<Route.MyJobs> { MyJobsScreen() }
-            composable<Route.Profile> { ProfileScreen() }
+            composable<Route.Profile> { ProfileScreen(onLoggedOut = onLoggedOut) }
         }
     }
 }
