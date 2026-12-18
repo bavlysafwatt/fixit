@@ -50,7 +50,7 @@ fun LoginScreen(
             subtitle = stringResource(R.string.login_subtitle),
         )
 
-        Spacer(Modifier.height(32.dp))
+        Spacer(Modifier.height(24.dp))
 
         AppTextField(
             value = uiState.phone,

@@ -26,4 +26,7 @@ sealed interface Route {
 
     @Serializable
     data object Profile : Route
+
+    @Serializable
+    data object TechnicianSetup : Route
 }

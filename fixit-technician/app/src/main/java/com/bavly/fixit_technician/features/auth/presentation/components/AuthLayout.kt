@@ -82,13 +82,14 @@ fun AuthLayout(
                             contentDescription = null,
                         )
                     }
-                } else {
-                    Spacer(Modifier.height(48.dp))
                 }
 
                 Spacer(Modifier.weight(1f))
 
-                TextButton(onClick = { languageViewModel.toggle(languageCode) }) {
+                TextButton(
+                    onClick = { languageViewModel.toggle(languageCode) },
+                    modifier = Modifier.height(36.dp),
+                ) {
                     Icon(
                         imageVector = Lucide.Languages,
                         contentDescription = null,

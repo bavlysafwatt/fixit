@@ -45,4 +45,14 @@
     <string name="name_too_short">الاسم يجب أن يكون حرفين على الأقل</string>
     <string name="name_too_long">الاسم يجب ألا يتجاوز 60 حرفًا</string>
     <string name="session_expired">انتهت جلستك، سجّل الدخول مرة أخرى</string>
+    <string name="profile_name_updated">تم تحديث الاسم</string>
+    <string name="edit_name">تعديل الاسم</string>
+    <string name="save">حفظ</string>
+    <string name="cancel">إلغاء</string>
+    <string name="categories_label">الفئات</string>
+    <string name="districts_label">المناطق</string>
+    <string name="save_changes">حفظ التغييرات</string>
+    <string name="select_at_least_one_category">اختر فئة واحدة على الأقل</string>
+    <string name="select_at_least_one_district">اختر منطقة واحدة على الأقل</string>
+    <string name="complete_technician_setup_first">أضف فئة ومنطقة واحدة على الأقل لتكون متاحًا</string>
 </resources>

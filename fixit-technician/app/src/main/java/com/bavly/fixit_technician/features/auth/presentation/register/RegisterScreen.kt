@@ -51,7 +51,7 @@ fun RegisterScreen(
             subtitle = stringResource(R.string.register_subtitle),
         )
 
-        Spacer(Modifier.height(32.dp))
+        Spacer(Modifier.height(24.dp))
 
         AppTextField(
             value = uiState.name,

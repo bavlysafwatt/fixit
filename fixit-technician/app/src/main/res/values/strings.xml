@@ -45,4 +45,14 @@
     <string name="name_too_short">Name must be at least 2 characters</string>
     <string name="name_too_long">Name must be at most 60 characters</string>
     <string name="session_expired">Your session expired, please sign in again</string>
+    <string name="profile_name_updated">Name updated</string>
+    <string name="edit_name">Edit name</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="categories_label">Categories</string>
+    <string name="districts_label">Districts</string>
+    <string name="save_changes">Save changes</string>
+    <string name="select_at_least_one_category">Select at least one category</string>
+    <string name="select_at_least_one_district">Select at least one district</string>
+    <string name="complete_technician_setup_first">Add at least one category and district to be available</string>
 </resources>
