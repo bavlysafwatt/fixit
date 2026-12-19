@@ -15,6 +15,7 @@
     <string name="create_account">Create an account</string>
     <string name="have_account">Already have an account?</string>
     <string name="available_jobs">Available jobs</string>
+    <string name="available_jobs_subtitle">Jobs matching your skills and areas</string>
     <string name="my_jobs">My jobs</string>
     <string name="profile">Profile</string>
     <string name="no_jobs_yet">No jobs yet</string>
@@ -55,4 +56,22 @@
     <string name="select_at_least_one_category">Select at least one category</string>
     <string name="select_at_least_one_district">Select at least one district</string>
     <string name="complete_technician_setup_first">Add at least one category and district to be available</string>
+    <string name="job_details">Job details</string>
+    <string name="accept_job">Accept job</string>
+    <string name="job_accepted">Job accepted</string>
+    <string name="job_unavailable">This job is no longer available</string>
+    <string name="active_job_exists">Finish your active job first</string>
+    <string name="no_available_jobs">No available jobs</string>
+    <string name="no_available_jobs_hint">Matching repair requests will appear here.</string>
+    <string name="customer_label">Customer</string>
+    <string name="address_label">Address</string>
+    <string name="district_label">District</string>
+    <string name="preferred_time_label">Preferred time</string>
+    <string name="timeline_label">Timeline</string>
+    <string name="status_pending">Pending</string>
+    <string name="status_accepted">Accepted</string>
+    <string name="status_on_the_way">On the way</string>
+    <string name="status_in_progress">In progress</string>
+    <string name="status_completed">Completed</string>
+    <string name="status_cancelled">Cancelled</string>
 </resources>

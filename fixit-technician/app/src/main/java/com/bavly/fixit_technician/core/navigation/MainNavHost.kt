@@ -26,6 +26,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.bavly.fixit_technician.R
 import com.bavly.fixit_technician.features.jobs.presentation.available.AvailableJobsScreen
+import com.bavly.fixit_technician.features.jobs.presentation.detail.JobDetailScreen
 import com.bavly.fixit_technician.features.jobs.presentation.myjobs.MyJobsScreen
 import com.bavly.fixit_technician.features.profile.presentation.ProfileScreen
 import com.bavly.fixit_technician.features.profile.presentation.ProfileViewModel
@@ -42,11 +43,12 @@ fun MainNavHost(
 ) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
-    val isSetupScreen = currentDestination?.hasRoute<Route.TechnicianSetup>() == true
+    val hideBottomBar = currentDestination?.hasRoute<Route.TechnicianSetup>() == true ||
+        currentDestination?.hasRoute<Route.JobDetail>() == true
 
     Scaffold(
         bottomBar = {
-            if (!isSetupScreen) {
+            if (!hideBottomBar) {
                 NavigationBar(modifier = Modifier.height(85.dp)) {
                     MainTab.entries.forEach { tab ->
                         val selected = currentDestination?.hierarchy?.any {
@@ -77,7 +79,18 @@ fun MainNavHost(
             startDestination = Route.AvailableJobs,
             modifier = Modifier.padding(innerPadding),
         ) {
-            composable<Route.AvailableJobs> { AvailableJobsScreen() }
+            composable<Route.AvailableJobs> {
+                AvailableJobsScreen(
+                    onJobClick = { jobId -> navController.navigate(Route.JobDetail(jobId)) },
+                    onProfileClick = {
+                        navController.navigate(Route.Profile) {
+                            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    },
+                )
+            }
             composable<Route.MyJobs> { MyJobsScreen() }
             composable<Route.Profile> {
                 ProfileScreen(
@@ -94,6 +107,9 @@ fun MainNavHost(
                         navController.popBackStack()
                     },
                 )
+            }
+            composable<Route.JobDetail> {
+                JobDetailScreen(onBack = { navController.popBackStack() })
             }
         }
     }

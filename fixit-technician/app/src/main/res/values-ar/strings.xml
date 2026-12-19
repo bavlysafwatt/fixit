@@ -15,6 +15,7 @@
     <string name="create_account">إنشاء حساب</string>
     <string name="have_account">لديك حساب بالفعل؟</string>
     <string name="available_jobs">الطلبات المتاحة</string>
+    <string name="available_jobs_subtitle">طلبات تناسب مهاراتك ومناطقك</string>
     <string name="my_jobs">طلباتي</string>
     <string name="profile">الملف الشخصي</string>
     <string name="no_jobs_yet">لا توجد طلبات بعد</string>
@@ -55,4 +56,22 @@
     <string name="select_at_least_one_category">اختر فئة واحدة على الأقل</string>
     <string name="select_at_least_one_district">اختر منطقة واحدة على الأقل</string>
     <string name="complete_technician_setup_first">أضف فئة ومنطقة واحدة على الأقل لتكون متاحًا</string>
+    <string name="job_details">تفاصيل الطلب</string>
+    <string name="accept_job">قبول الطلب</string>
+    <string name="job_accepted">تم قبول الطلب</string>
+    <string name="job_unavailable">هذا الطلب لم يعد متاحًا</string>
+    <string name="active_job_exists">أنهِ طلبك الحالي أولًا</string>
+    <string name="no_available_jobs">لا توجد طلبات متاحة</string>
+    <string name="no_available_jobs_hint">ستظهر طلبات الإصلاح المطابقة هنا.</string>
+    <string name="customer_label">العميل</string>
+    <string name="address_label">العنوان</string>
+    <string name="district_label">المنطقة</string>
+    <string name="preferred_time_label">الوقت المفضل</string>
+    <string name="timeline_label">سجل الحالة</string>
+    <string name="status_pending">قيد الانتظار</string>
+    <string name="status_accepted">تم القبول</string>
+    <string name="status_on_the_way">في الطريق</string>
+    <string name="status_in_progress">جاري العمل</string>
+    <string name="status_completed">مكتمل</string>
+    <string name="status_cancelled">ملغي</string>
 </resources>

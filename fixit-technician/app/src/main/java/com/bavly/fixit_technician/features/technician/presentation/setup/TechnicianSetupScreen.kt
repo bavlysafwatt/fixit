@@ -35,7 +35,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bavly.fixit_technician.R
 import com.bavly.fixit_technician.core.components.AppButton
@@ -97,11 +97,17 @@ fun TechnicianSetupScreen(
                 CircularProgressIndicator()
             }
 
-            uiState.categories.isEmpty() && uiState.error != null -> ErrorState(
-                message = stringResource(uiState.error!!.messageRes()),
-                onRetry = viewModel::load,
-                modifier = Modifier.padding(padding),
-            )
+            uiState.categories.isEmpty() && uiState.error != null -> Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding),
+                contentAlignment = Alignment.Center,
+            ) {
+                ErrorState(
+                    message = stringResource(uiState.error!!.messageRes()),
+                    onRetry = viewModel::load,
+                )
+            }
 
             else -> Column(
                 modifier = Modifier

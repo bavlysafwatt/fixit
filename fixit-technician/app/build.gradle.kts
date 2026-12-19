@@ -83,6 +83,10 @@ dependencies {
     // Icons
     implementation(libs.icons.lucide)
 
+    // Images
+    implementation(libs.coil.compose)
+    implementation(libs.coil.network.okhttp)
+
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)

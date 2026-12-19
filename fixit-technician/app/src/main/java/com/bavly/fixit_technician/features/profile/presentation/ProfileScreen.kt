@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -81,8 +80,8 @@ fun ProfileScreen(
         contentWindowInsets = WindowInsets(0),
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { padding ->
-        if (uiState.isLoading) {
-            Box(
+        when {
+            uiState.isLoading -> Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(padding),
@@ -90,32 +89,30 @@ fun ProfileScreen(
             ) {
                 CircularProgressIndicator()
             }
-            return@Scaffold
-        }
 
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .verticalScroll(rememberScrollState())
-                .padding(24.dp),
-        ) {
-            Text(
-                text = stringResource(R.string.profile),
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
+            uiState.profile == null -> ErrorState(
+                message = stringResource((uiState.error ?: AppError.Unknown()).messageRes()),
+                onRetry = viewModel::loadProfile,
+                modifier = Modifier.padding(padding),
             )
 
-            Spacer(Modifier.height(24.dp))
+            else -> {
+                val profile = uiState.profile!!
 
-            when {
-                uiState.profile == null -> ErrorState(
-                    message = stringResource((uiState.error ?: AppError.Unknown()).messageRes()),
-                    onRetry = viewModel::loadProfile,
-                )
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(padding)
+                        .verticalScroll(rememberScrollState())
+                        .padding(24.dp),
+                ) {
+                    Text(
+                        text = stringResource(R.string.profile),
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold,
+                    )
 
-                else -> {
-                    val profile = uiState.profile!!
+                    Spacer(Modifier.height(24.dp))
 
                     ProfileHeaderCard(
                         profile = profile,

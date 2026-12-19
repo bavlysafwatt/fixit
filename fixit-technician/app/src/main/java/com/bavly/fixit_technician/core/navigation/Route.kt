@@ -29,4 +29,7 @@ sealed interface Route {
 
     @Serializable
     data object TechnicianSetup : Route
+
+    @Serializable
+    data class JobDetail(val jobId: String) : Route
 }
