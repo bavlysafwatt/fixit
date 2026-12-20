@@ -62,8 +62,11 @@ const createJob = async (customerId, data) => {
   return { job, isRetry: false };
 };
 
-const getJobsMine = async (customerId, { page, limit, status }) => {
-  const filter = { customerId };
+const getJobsMine = async (userId, { page, limit, status }) => {
+  // Customers own jobs, technicians are assigned to them.
+  const filter = {
+    $or: [{ customerId: userId }, { technicianId: userId }],
+  };
   if (status) {
     filter.status = status;
   }
