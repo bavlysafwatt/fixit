@@ -20,12 +20,15 @@ import com.bavly.fixit_technician.R
 import com.bavly.fixit_technician.core.components.AppButton
 import com.bavly.fixit_technician.core.utils.formatDate
 import com.bavly.fixit_technician.features.jobs.domain.model.Job
+import com.bavly.fixit_technician.features.jobs.presentation.utils.jobNextActionLabelRes
 
 @Composable
 fun JobDetailContent(
     job: Job,
     isAccepting: Boolean,
+    isUpdatingStatus: Boolean,
     onAccept: () -> Unit,
+    onUpdateStatus: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colorScheme = MaterialTheme.colorScheme
@@ -95,6 +98,17 @@ fun JobDetailContent(
                 onClick = onAccept,
                 isLoading = isAccepting,
             )
+        } else {
+            val nextStatus = job.nextStatusAction
+
+            if (nextStatus != null) {
+                Spacer(Modifier.height(24.dp))
+                AppButton(
+                    text = stringResource(jobNextActionLabelRes(nextStatus)),
+                    onClick = onUpdateStatus,
+                    isLoading = isUpdatingStatus,
+                )
+            }
         }
     }
 }

@@ -91,7 +91,11 @@ fun MainNavHost(
                     },
                 )
             }
-            composable<Route.MyJobs> { MyJobsScreen() }
+            composable<Route.MyJobs> {
+                MyJobsScreen(
+                    onJobClick = { jobId -> navController.navigate(Route.JobDetail(jobId)) },
+                )
+            }
             composable<Route.Profile> {
                 ProfileScreen(
                     onLoggedOut = onLoggedOut,

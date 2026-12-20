@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -20,10 +21,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.bavly.fixit_technician.R
 import com.composables.icons.lucide.Lucide
+import com.composables.icons.lucide.RefreshCw
 import com.composables.icons.lucide.UserRound
 
 @Composable
-fun AvailableJobsHeader(onProfileClick: () -> Unit) {
+fun AvailableJobsHeader(
+    onProfileClick: () -> Unit,
+    onRefresh: () -> Unit,
+) {
     val colorScheme = MaterialTheme.colorScheme
     val textTheme = MaterialTheme.typography
 
@@ -43,6 +48,14 @@ fun AvailableJobsHeader(onProfileClick: () -> Unit) {
         }
 
         Spacer(Modifier.width(12.dp))
+
+        IconButton(onClick = onRefresh) {
+            Icon(
+                imageVector = Lucide.RefreshCw,
+                contentDescription = null,
+                tint = colorScheme.onSurfaceVariant,
+            )
+        }
 
         Surface(
             onClick = onProfileClick,

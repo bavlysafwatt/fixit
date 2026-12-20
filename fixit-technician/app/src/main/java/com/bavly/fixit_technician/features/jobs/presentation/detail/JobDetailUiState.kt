@@ -7,5 +7,6 @@ data class JobDetailUiState(
     val isLoading: Boolean = true,
     val job: Job? = null,
     val isAccepting: Boolean = false,
+    val isUpdatingStatus: Boolean = false,
     val error: AppError? = null,
 )

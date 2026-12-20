@@ -59,7 +59,10 @@ fun AvailableJobsScreen(
         Column(
             modifier = Modifier.padding(start = 24.dp, top = 16.dp, end = 24.dp, bottom = 8.dp),
         ) {
-            AvailableJobsHeader(onProfileClick = onProfileClick)
+            AvailableJobsHeader(
+                onProfileClick = onProfileClick,
+                onRefresh = viewModel::load,
+            )
         }
 
         Box(modifier = Modifier.weight(1f)) {

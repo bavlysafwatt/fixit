@@ -23,4 +23,13 @@ data class Job(
 
     val canChat: Boolean
         get() = status in setOf("ACCEPTED", "ON_THE_WAY", "IN_PROGRESS")
+
+    /** The next status the technician can move this job to, or null. */
+    val nextStatusAction: String?
+        get() = when (status) {
+            "ACCEPTED" -> "ON_THE_WAY"
+            "ON_THE_WAY" -> "IN_PROGRESS"
+            "IN_PROGRESS" -> "COMPLETED"
+            else -> null
+        }
 }

@@ -10,6 +10,7 @@ import com.bavly.fixit_technician.core.navigation.Route
 import com.bavly.fixit_technician.core.network.messageRes
 import com.bavly.fixit_technician.features.jobs.domain.usecase.AcceptJobUseCase
 import com.bavly.fixit_technician.features.jobs.domain.usecase.GetJobUseCase
+import com.bavly.fixit_technician.features.jobs.domain.usecase.UpdateJobStatusUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -25,6 +26,7 @@ import kotlinx.coroutines.launch
 class JobDetailViewModel @Inject constructor(
     private val getJobUseCase: GetJobUseCase,
     private val acceptJobUseCase: AcceptJobUseCase,
+    private val updateJobStatusUseCase: UpdateJobStatusUseCase,
     savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
 
@@ -66,6 +68,26 @@ class JobDetailViewModel @Inject constructor(
                 }
                 is Result.Error -> {
                     _uiState.update { it.copy(isAccepting = false) }
+                    _messages.emit(result.error.messageRes())
+                }
+            }
+        }
+    }
+
+    fun updateStatus() {
+        val job = _uiState.value.job
+        val nextStatus = job?.nextStatusAction ?: return
+
+        viewModelScope.launch {
+            _uiState.update { it.copy(isUpdatingStatus = true) }
+
+            when (val result = updateJobStatusUseCase(job!!.id, nextStatus)) {
+                is Result.Success -> {
+                    _uiState.update { it.copy(isUpdatingStatus = false, job = result.data) }
+                    _messages.emit(R.string.job_status_updated)
+                }
+                is Result.Error -> {
+                    _uiState.update { it.copy(isUpdatingStatus = false) }
                     _messages.emit(result.error.messageRes())
                 }
             }

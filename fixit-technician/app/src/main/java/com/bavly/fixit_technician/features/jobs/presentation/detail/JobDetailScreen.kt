@@ -87,7 +87,9 @@ fun JobDetailScreen(
             else -> JobDetailContent(
                 job = uiState.job!!,
                 isAccepting = uiState.isAccepting,
+                isUpdatingStatus = uiState.isUpdatingStatus,
                 onAccept = viewModel::accept,
+                onUpdateStatus = viewModel::updateStatus,
                 modifier = Modifier.padding(padding),
             )
         }
