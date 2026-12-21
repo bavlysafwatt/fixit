@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.bavly.fixit_technician.R
 import com.bavly.fixit_technician.core.domain.Result
 import com.bavly.fixit_technician.core.network.messageRes
+import com.bavly.fixit_technician.core.realtime.SocketManager
 import com.bavly.fixit_technician.features.auth.domain.usecase.LogoutUseCase
 import com.bavly.fixit_technician.features.profile.domain.usecase.GetMeUseCase
 import com.bavly.fixit_technician.features.profile.domain.usecase.UpdateNameUseCase
@@ -30,6 +31,7 @@ class ProfileViewModel @Inject constructor(
     private val updateNameUseCase: UpdateNameUseCase,
     private val updateAvailabilityUseCase: UpdateAvailabilityUseCase,
     private val logoutUseCase: LogoutUseCase,
+    private val socketManager: SocketManager,
     private val savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
 
@@ -104,6 +106,7 @@ class ProfileViewModel @Inject constructor(
     fun logout() {
         viewModelScope.launch {
             logoutUseCase()
+            socketManager.disconnect()
             _loggedOut.emit(Unit)
         }
     }

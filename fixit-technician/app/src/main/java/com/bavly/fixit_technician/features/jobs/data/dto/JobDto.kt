@@ -10,11 +10,12 @@ data class JobDto(
     val addressDetails: String?,
     val description: String,
     val preferredTime: String?,
-    val photos: List<JobPhotoDto> = emptyList(),
+    val photos: List<JobPhotoDto>?,
     val status: String,
-    val statusHistory: List<JobStatusEntryDto> = emptyList(),
+    val statusHistory: List<JobStatusEntryDto>?,
     val review: JobReviewDto?,
     val customer: JobCustomerDto?,
+    val technician: NamedRefDto?,
     val createdAt: String?,
 ) {
     fun toDomain(): Job = Job(
@@ -24,13 +25,14 @@ data class JobDto(
         addressDetails = addressDetails,
         description = description,
         preferredTime = preferredTime?.let { OffsetDateTime.parse(it) },
-        photos = photos.map { it.toDomain() },
+        photos = photos?.map { it.toDomain() } ?: emptyList(),
         status = status,
-        statusHistory = statusHistory.map { it.toDomain() },
+        statusHistory = statusHistory?.map { it.toDomain() } ?: emptyList(),
         reviewRating = review?.rating,
         reviewComment = review?.comment,
         customerName = customer?.name,
         customerPhone = customer?.phone,
+        technicianId = technician?.id,
         createdAt = createdAt?.let { OffsetDateTime.parse(it) },
     )
 }

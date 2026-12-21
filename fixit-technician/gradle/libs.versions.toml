@@ -21,6 +21,7 @@ datastore = "1.2.0"
 coreSplashscreen = "1.2.0"
 iconsLucide = "2.2.1"
 coilVersion = "3.3.0"
+socketIoClient = "2.1.2"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -69,6 +70,9 @@ icons-lucide = { group = "com.composables", name = "icons-lucide-cmp", version.r
 # Images
 coil-compose = { group = "io.coil-kt.coil3", name = "coil-compose", version.ref = "coilVersion" }
 coil-network-okhttp = { group = "io.coil-kt.coil3", name = "coil-network-okhttp", version.ref = "coilVersion" }
+
+# Realtime
+socket-io-client = { group = "io.socket", name = "socket.io-client", version.ref = "socketIoClient" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

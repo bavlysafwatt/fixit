@@ -32,4 +32,7 @@ sealed interface Route {
 
     @Serializable
     data class JobDetail(val jobId: String) : Route
+
+    @Serializable
+    data class Chat(val jobId: String) : Route
 }

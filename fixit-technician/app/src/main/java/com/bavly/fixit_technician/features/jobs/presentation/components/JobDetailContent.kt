@@ -4,11 +4,16 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -21,6 +26,8 @@ import com.bavly.fixit_technician.core.components.AppButton
 import com.bavly.fixit_technician.core.utils.formatDate
 import com.bavly.fixit_technician.features.jobs.domain.model.Job
 import com.bavly.fixit_technician.features.jobs.presentation.utils.jobNextActionLabelRes
+import com.composables.icons.lucide.Lucide
+import com.composables.icons.lucide.MessageCircle
 
 @Composable
 fun JobDetailContent(
@@ -29,6 +36,7 @@ fun JobDetailContent(
     isUpdatingStatus: Boolean,
     onAccept: () -> Unit,
     onUpdateStatus: () -> Unit,
+    onChat: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colorScheme = MaterialTheme.colorScheme
@@ -77,6 +85,18 @@ fun JobDetailContent(
         if (job.customerName != null && job.customerPhone != null) {
             Spacer(Modifier.height(20.dp))
             CustomerCard(name = job.customerName!!, phone = job.customerPhone!!)
+        }
+
+        if (job.hasChat) {
+            Spacer(Modifier.height(20.dp))
+            OutlinedButton(
+                onClick = onChat,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Icon(Lucide.MessageCircle, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.chat))
+            }
         }
 
         if (job.statusHistory.isNotEmpty()) {

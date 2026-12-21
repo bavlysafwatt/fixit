@@ -9,7 +9,7 @@ import okhttp3.Response
 
 @Singleton
 class AuthInterceptor @Inject constructor(
-    private val tokenManager: TokenManager,
+    private val tokenRefresher: TokenRefresher,
 ) : Interceptor {
 
     override fun intercept(chain: Interceptor.Chain): Response {
@@ -24,7 +24,8 @@ class AuthInterceptor @Inject constructor(
             return chain.proceed(request)
         }
 
-        val token = runBlocking { tokenManager.getAccessToken() }
+        // Ensure the token is valid before sending (refreshes if it expired).
+        val token = runBlocking { tokenRefresher.ensureValidAccessToken() }
 
         val newRequest = if (!token.isNullOrEmpty()) {
             request.newBuilder()

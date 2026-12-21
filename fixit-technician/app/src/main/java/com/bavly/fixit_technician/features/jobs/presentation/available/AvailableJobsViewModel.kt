@@ -3,6 +3,7 @@ package com.bavly.fixit_technician.features.jobs.presentation.available
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bavly.fixit_technician.core.domain.Result
+import com.bavly.fixit_technician.core.realtime.SocketManager
 import com.bavly.fixit_technician.features.jobs.domain.usecase.GetAvailableJobsUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -15,6 +16,7 @@ import kotlinx.coroutines.launch
 @HiltViewModel
 class AvailableJobsViewModel @Inject constructor(
     private val getAvailableJobsUseCase: GetAvailableJobsUseCase,
+    private val socketManager: SocketManager,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(AvailableJobsUiState())
@@ -22,6 +24,8 @@ class AvailableJobsViewModel @Inject constructor(
 
     init {
         load()
+        // Connect once the authenticated area opens.
+        viewModelScope.launch { socketManager.connect() }
     }
 
     fun load() {

@@ -38,6 +38,7 @@ import com.composables.icons.lucide.Lucide
 @Composable
 fun JobDetailScreen(
     onBack: () -> Unit,
+    onChat: (String) -> Unit,
     viewModel: JobDetailViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -90,6 +91,7 @@ fun JobDetailScreen(
                 isUpdatingStatus = uiState.isUpdatingStatus,
                 onAccept = viewModel::accept,
                 onUpdateStatus = viewModel::updateStatus,
+                onChat = { onChat(uiState.job!!.id) },
                 modifier = Modifier.padding(padding),
             )
         }

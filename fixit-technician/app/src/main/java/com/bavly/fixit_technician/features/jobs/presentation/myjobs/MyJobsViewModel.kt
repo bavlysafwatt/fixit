@@ -3,6 +3,7 @@ package com.bavly.fixit_technician.features.jobs.presentation.myjobs
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bavly.fixit_technician.core.domain.Result
+import com.bavly.fixit_technician.core.realtime.SocketManager
 import com.bavly.fixit_technician.features.jobs.domain.usecase.GetMyJobsUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -15,6 +16,7 @@ import kotlinx.coroutines.launch
 @HiltViewModel
 class MyJobsViewModel @Inject constructor(
     private val getMyJobsUseCase: GetMyJobsUseCase,
+    private val socketManager: SocketManager,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(MyJobsUiState())
@@ -22,6 +24,36 @@ class MyJobsViewModel @Inject constructor(
 
     init {
         load()
+
+        // A job I am part of changed (status, cancellation) - refresh quietly.
+        viewModelScope.launch {
+            socketManager.jobUpdateStream.collect { refreshQuietly() }
+        }
+
+        viewModelScope.launch {
+            socketManager.reconnectStream.collect { refreshQuietly() }
+        }
+    }
+
+    /** Reloads page 1 without showing the shimmer. */
+    private fun refreshQuietly() {
+        if (_uiState.value.isLoading || _uiState.value.isLoadingMore) {
+            return
+        }
+
+        viewModelScope.launch {
+            val result = getMyJobsUseCase(1, PAGE_SIZE, _uiState.value.statusFilter)
+
+            if (result is Result.Success) {
+                _uiState.update {
+                    it.copy(
+                        jobs = result.data.jobs,
+                        hasMore = result.data.hasMore,
+                        page = 1,
+                    )
+                }
+            }
+        }
     }
 
     fun load(statusFilter: String? = _uiState.value.statusFilter) {

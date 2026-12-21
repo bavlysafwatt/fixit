@@ -16,6 +16,7 @@ data class Job(
     val reviewComment: String?,
     val customerName: String?,
     val customerPhone: String?,
+    val technicianId: String?,
     val createdAt: OffsetDateTime?,
 ) {
     val isPending: Boolean
@@ -23,6 +24,9 @@ data class Job(
 
     val canChat: Boolean
         get() = status in setOf("ACCEPTED", "ON_THE_WAY", "IN_PROGRESS")
+
+    val hasChat: Boolean
+        get() = status != "PENDING"
 
     /** The next status the technician can move this job to, or null. */
     val nextStatusAction: String?

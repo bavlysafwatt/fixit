@@ -8,6 +8,7 @@ import com.bavly.fixit_technician.R
 import com.bavly.fixit_technician.core.domain.Result
 import com.bavly.fixit_technician.core.navigation.Route
 import com.bavly.fixit_technician.core.network.messageRes
+import com.bavly.fixit_technician.core.realtime.SocketManager
 import com.bavly.fixit_technician.features.jobs.domain.usecase.AcceptJobUseCase
 import com.bavly.fixit_technician.features.jobs.domain.usecase.GetJobUseCase
 import com.bavly.fixit_technician.features.jobs.domain.usecase.UpdateJobStatusUseCase
@@ -27,6 +28,7 @@ class JobDetailViewModel @Inject constructor(
     private val getJobUseCase: GetJobUseCase,
     private val acceptJobUseCase: AcceptJobUseCase,
     private val updateJobStatusUseCase: UpdateJobStatusUseCase,
+    private val socketManager: SocketManager,
     savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
 
@@ -40,6 +42,32 @@ class JobDetailViewModel @Inject constructor(
 
     init {
         load()
+        observeRealtime()
+    }
+
+    private fun observeRealtime() {
+        viewModelScope.launch { socketManager.connect() }
+
+        viewModelScope.launch {
+            socketManager.jobUpdateStream.collect { event ->
+                if (event.jobId == jobId) {
+                    reload()
+                }
+            }
+        }
+
+        viewModelScope.launch {
+            socketManager.reconnectStream.collect { reload() }
+        }
+    }
+
+    private fun reload() {
+        viewModelScope.launch {
+            when (val result = getJobUseCase(jobId)) {
+                is Result.Success -> _uiState.update { it.copy(job = result.data) }
+                is Result.Error -> Unit
+            }
+        }
     }
 
     fun load() {

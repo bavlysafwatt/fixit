@@ -28,6 +28,7 @@ import com.bavly.fixit_technician.R
 import com.bavly.fixit_technician.features.jobs.presentation.available.AvailableJobsScreen
 import com.bavly.fixit_technician.features.jobs.presentation.detail.JobDetailScreen
 import com.bavly.fixit_technician.features.jobs.presentation.myjobs.MyJobsScreen
+import com.bavly.fixit_technician.features.chat.presentation.chat.ChatScreen
 import com.bavly.fixit_technician.features.profile.presentation.ProfileScreen
 import com.bavly.fixit_technician.features.profile.presentation.ProfileViewModel
 import com.bavly.fixit_technician.features.technician.presentation.setup.TechnicianSetupScreen
@@ -44,7 +45,8 @@ fun MainNavHost(
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
     val hideBottomBar = currentDestination?.hasRoute<Route.TechnicianSetup>() == true ||
-        currentDestination?.hasRoute<Route.JobDetail>() == true
+        currentDestination?.hasRoute<Route.JobDetail>() == true ||
+        currentDestination?.hasRoute<Route.Chat>() == true
 
     Scaffold(
         bottomBar = {
@@ -113,7 +115,13 @@ fun MainNavHost(
                 )
             }
             composable<Route.JobDetail> {
-                JobDetailScreen(onBack = { navController.popBackStack() })
+                JobDetailScreen(
+                    onBack = { navController.popBackStack() },
+                    onChat = { jobId -> navController.navigate(Route.Chat(jobId)) },
+                )
+            }
+            composable<Route.Chat> {
+                ChatScreen(onBack = { navController.popBackStack() })
             }
         }
     }

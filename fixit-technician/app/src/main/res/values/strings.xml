@@ -80,4 +80,9 @@
     <string name="complete_job">Complete job</string>
     <string name="job_status_updated">Status updated</string>
     <string name="invalid_state">This action is not allowed now</string>
+    <string name="chat">Chat</string>
+    <string name="chat_closed">This chat is closed</string>
+    <string name="message_hint">Type a message</string>
+    <string name="send">Send</string>
+    <string name="no_messages">No messages yet</string>
 </resources>

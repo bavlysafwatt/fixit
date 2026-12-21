@@ -80,4 +80,9 @@
     <string name="complete_job">إكمال الطلب</string>
     <string name="job_status_updated">تم تحديث الحالة</string>
     <string name="invalid_state">هذا الإجراء غير مسموح الآن</string>
+    <string name="chat">المحادثة</string>
+    <string name="chat_closed">هذه المحادثة مغلقة</string>
+    <string name="message_hint">اكتب رسالة</string>
+    <string name="send">إرسال</string>
+    <string name="no_messages">لا توجد رسائل بعد</string>
 </resources>
