@@ -87,4 +87,9 @@
     <string name="no_messages">No messages yet</string>
     <string name="new_message">New message</string>
     <string name="job_updated">Job updated</string>
+    <string name="back">Back</string>
+    <string name="refresh">Refresh</string>
+    <string name="show_password">Show password</string>
+    <string name="hide_password">Hide password</string>
+    <string name="job_photo">Job photo</string>
 </resources>

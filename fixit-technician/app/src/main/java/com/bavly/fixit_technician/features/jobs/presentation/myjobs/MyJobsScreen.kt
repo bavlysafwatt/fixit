@@ -76,7 +76,7 @@ fun MyJobsScreen(
                 IconButton(onClick = viewModel::refresh) {
                     Icon(
                         imageVector = Lucide.RefreshCw,
-                        contentDescription = null,
+                        contentDescription = stringResource(R.string.refresh),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }

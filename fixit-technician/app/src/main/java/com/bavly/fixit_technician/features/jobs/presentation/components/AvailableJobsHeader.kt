@@ -52,7 +52,7 @@ fun AvailableJobsHeader(
         IconButton(onClick = onRefresh) {
             Icon(
                 imageVector = Lucide.RefreshCw,
-                contentDescription = null,
+                contentDescription = stringResource(R.string.refresh),
                 tint = colorScheme.onSurfaceVariant,
             )
         }

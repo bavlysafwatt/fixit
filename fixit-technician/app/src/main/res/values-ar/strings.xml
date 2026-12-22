@@ -87,4 +87,9 @@
     <string name="no_messages">لا توجد رسائل بعد</string>
     <string name="new_message">رسالة جديدة</string>
     <string name="job_updated">تم تحديث الطلب</string>
+    <string name="back">رجوع</string>
+    <string name="refresh">تحديث</string>
+    <string name="show_password">إظهار كلمة المرور</string>
+    <string name="hide_password">إخفاء كلمة المرور</string>
+    <string name="job_photo">صورة الطلب</string>
 </resources>

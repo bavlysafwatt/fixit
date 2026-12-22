@@ -106,7 +106,7 @@ fun ChatScreen(
                     IconButton(onClick = onBack) {
                         Icon(
                             imageVector = if (isRtl) Lucide.ArrowRight else Lucide.ArrowLeft,
-                            contentDescription = null,
+                            contentDescription = stringResource(R.string.back),
                         )
                     }
                 },
