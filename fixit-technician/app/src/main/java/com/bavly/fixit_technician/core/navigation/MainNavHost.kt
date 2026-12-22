@@ -10,6 +10,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -29,6 +30,8 @@ import com.bavly.fixit_technician.features.jobs.presentation.available.Available
 import com.bavly.fixit_technician.features.jobs.presentation.detail.JobDetailScreen
 import com.bavly.fixit_technician.features.jobs.presentation.myjobs.MyJobsScreen
 import com.bavly.fixit_technician.features.chat.presentation.chat.ChatScreen
+import com.bavly.fixit_technician.core.push.PushViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.bavly.fixit_technician.features.profile.presentation.ProfileScreen
 import com.bavly.fixit_technician.features.profile.presentation.ProfileViewModel
 import com.bavly.fixit_technician.features.technician.presentation.setup.TechnicianSetupScreen
@@ -44,6 +47,14 @@ fun MainNavHost(
 ) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
+    val pushViewModel: PushViewModel = hiltViewModel()
+
+    LaunchedEffect(Unit) {
+        pushViewModel.openedEvents.collect { event ->
+            navController.navigate(Route.JobDetail(event.jobId))
+        }
+    }
+
     val hideBottomBar = currentDestination?.hasRoute<Route.TechnicianSetup>() == true ||
         currentDestination?.hasRoute<Route.JobDetail>() == true ||
         currentDestination?.hasRoute<Route.Chat>() == true

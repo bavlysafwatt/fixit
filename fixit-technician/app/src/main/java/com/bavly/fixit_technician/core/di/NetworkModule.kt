@@ -4,6 +4,7 @@ import com.bavly.fixit_technician.BuildConfig
 import com.bavly.fixit_technician.core.network.AuthInterceptor
 import com.bavly.fixit_technician.core.network.RefreshTokenApi
 import com.bavly.fixit_technician.core.network.TokenAuthenticator
+import com.bavly.fixit_technician.core.push.PushApi
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
 import dagger.Module
@@ -63,4 +64,9 @@ object NetworkModule {
     @Singleton
     fun provideRefreshTokenApi(retrofit: Retrofit): RefreshTokenApi =
         retrofit.create(RefreshTokenApi::class.java)
+
+    @Provides
+    @Singleton
+    fun providePushApi(retrofit: Retrofit): PushApi =
+        retrofit.create(PushApi::class.java)
 }

@@ -1,0 +1,67 @@
+{
+  "project_info": {
+    "project_number": "377087068250",
+    "project_id": "fixit-32beb",
+    "storage_bucket": "fixit-32beb.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:377087068250:android:b5aa6f096347bda33af063",
+        "android_client_info": {
+          "package_name": "com.bavly.fixit"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBzFEvHlH1Ek8ahAbo0SIcLt3WukQ_nqQE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:377087068250:android:cc9bb2f8318f3aa33af063",
+        "android_client_info": {
+          "package_name": "com.bavly.fixit_technician"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBzFEvHlH1Ek8ahAbo0SIcLt3WukQ_nqQE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:377087068250:android:4081c10c50ed495a3af063",
+        "android_client_info": {
+          "package_name": "com.fixit.fixit_customer"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBzFEvHlH1Ek8ahAbo0SIcLt3WukQ_nqQE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

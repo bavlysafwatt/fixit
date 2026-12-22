@@ -85,4 +85,6 @@
     <string name="message_hint">اكتب رسالة</string>
     <string name="send">إرسال</string>
     <string name="no_messages">لا توجد رسائل بعد</string>
+    <string name="new_message">رسالة جديدة</string>
+    <string name="job_updated">تم تحديث الطلب</string>
 </resources>
